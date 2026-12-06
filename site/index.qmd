@@ -131,6 +131,6 @@ Scan only owned or authorised systems. Report findings privately. See
 | | |
 |---|---|
 | Author | **Shain Singh** — [shain.singh@owasp.org](mailto:shain.singh@owasp.org) |
-| PGP | `9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712` — public key: [github.com/shsingh.gpg](https://github.com/shsingh.gpg) |
+| PGP | PQ `4782E4E6B734FCA0D5DA7EB134089DA2AA306113C755E8290C626905BA1E153E` — [fetch by email](https://keys.openpgp.org/vks/v1/by-email/shain.singh@owasp.org) · RSA `9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712` — [fetch](https://github.com/shsingh.gpg) |
 | Security reports | [Private vulnerability reporting](https://github.com/shsingh/pqscan/security/advisories/new) / email encrypted to the key above — never a public issue |
 | Governance | [Governance page](governance.qmd) · [commit-signing verification](governance.qmd#commit-signing) |
