@@ -297,7 +297,7 @@ quic_state, quic_group, udp_blocked, cert_sig_alg, cert_sig_pq,
 cert_key_alg, cert_key_pq, cert_dual, pq_score, pq_label, pq_hndl,
 pq_summary, error, ts`.
 
-- Flags: `-json`, `-jsonl`, `-csv`, `-text`, `-o file`, `-urls` (emit `scheme://host:port` for nuclei), `-fields` selection, `-certs-dir` (write end-entity PEMs for later tooling). Unordered streaming is the §5.7 default (stdout is results-only, streaming, unsorted), so no stream flag exists; `-sorted` (buffered, input-ordered output for human review and diff chains) is the only ordering flag.
+- Flags: `-json`, `-jsonl`, `-csv`, `-text`, `-o file`, `-urls` (emit `scheme://host:port` for nuclei), `-fields` selection, `-certs-dir` (write end-entity PEMs for later tooling). The shipped output: the run collects the records and encodes at completion, records in composed input order; stdout carries results only, progress and notes stream to stderr. `-sorted` (buffered, input-ordered output for human review and diff chains; planned) names the explicit ordering flag for the streaming surface.
 - Chain examples (verbatim reference implementations, Section 6).
 
 ### 5.8 Concurrency and performance architecture
@@ -452,7 +452,7 @@ Design rules:
 
 - **No stage ever blocks its producer on a slow individual item.** Each stage is a goroutine pool pulling from a bounded channel. Ingest never waits on DNS; the scheduler never waits on a handshake; the encoder never waits on a handshake (the WAL takes the writes, then the encoders drain).
 - **No unordered goroutine spread.** Concurrency is worker pools over channels with explicit budgets (Section 7.3); never one goroutine per target with unlimited fan-out.
-- **Streaming is the default.** A record emits the moment its target's plan completes; `-sorted` is the only buffered mode.
+- **Streaming is the design default.** A record emits the moment its target's plan completes (planned); the shipped run encodes at completion, records in composed input order, and `-sorted` keeps the explicit ordering name for that surface.
 - **Cancellation is pervasive.** Every probe carries the deadline ladder;
   every stage honours the context cancellation. The Ctrl-C drain, the
   consistent WAL and exit code 130 stay a planned design item (the tree
@@ -564,7 +564,7 @@ row ↔ its implemented state, with the pinned reference-tool captures.
 - Probes: `-probe-suite`, `-probe-version`, `-probe-group`, `-probe-sigalgs` (force sets), `-client-fingerprint chrome|firefox|safari|ios|gotls`, `-jarm`
 - TLS knobs: `-sni auto|ptr-then-ip|ip-only|strict-sni`, `-ptr`, `-timeout`, `-connect-timeout`, `-retries`
 - Performance: `-threads` (engine workers), `-c` (in-flight cap), `-rate`, `-dns-threads`, `-stats`
-- Output: `-json`, `-jsonl`, `-csv`, `-urls`, `-text` (default; the format-parity surface: `deep=<plan|pq>:<N>p/<N>ok/<N>rej` — the executed deep plan's counts, the forced PQ offer set's counts on the same tail for `-mode pq` —, `cert=<sig>/<key>` with `+pq-sig/+pq-key/+dual`, `ptr=/sni=`, `pq=<label>(<score>)` all appear on the line when present so the human format carries the same detail jsonl does), `-o`, `-fields`, `-certs-dir`, `-explain` (the plain-language reading under each `-text` line), `-silent`, `-sorted` (output streams unordered by completion — the §5.7 default — so the unordered case carries no flag; `-sorted` buffers input order for review and diffs)
+- Output: `-json`, `-jsonl`, `-csv`, `-urls`, `-text` (default; the format-parity surface: `deep=<plan|pq>:<N>p/<N>ok/<N>rej` — the executed deep plan's counts, the forced PQ offer set's counts on the same tail for `-mode pq` —, `cert=<sig>/<key>` with `+pq-sig/+pq-key/+dual`, `ptr=/sni=`, `pq=<label>(<score>)` all appear on the line when present so the human format carries the same detail jsonl does), `-o`, `-fields`, `-certs-dir`, `-explain` (the plain-language reading under each `-text` line), `-silent`, `-sorted` (buffered input order for review and diffs; planned — the shipped run encodes at completion, records in composed input order)
 - Shells: `-completion bash|zsh` (the completion script on stdout, generated from the same surface the help renders)
 - Legacy module: `-legacy module=heartbleed,ccs,robot,sslv3` (opt-in, off by default)
 - Config: `-config pqscan.yaml` (org profiles: default ports, budgets, probes, output path); env overrides `PQSCAN_*`; `-h2c`/`-http2` never needed (ALPN is automatic).

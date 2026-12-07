@@ -284,8 +284,10 @@ DESCRIPTION
                       failure warns in the diagnostics; the scan
                       continues.
     -silent           Only results (no banners/logging).
-    -sorted           Buffered, input-ordered output (default streams
-                      unordered as targets complete).
+    -sorted           Buffered, ordered output (planned). The shipped run
+                      encodes after the scan: records in composed input
+                      order, stdout results-only. Streaming emission
+                      stays planned; this flag names that surface.
 
     LEGACY MODULE (opt-in)
     -legacy modules   heartbleed,ccs,robot,sslv3-class probes; off by
