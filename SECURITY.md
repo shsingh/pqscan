@@ -25,11 +25,11 @@ let that happen *are*.
 
 High-value vulnerability classes here:
 
-- **Etiquette-default regression** — the published safety posture (global
-  rate caps, per-subnet concurrency ceilings, per-/24 and per-ASN circuit
-  breakers, deadline ladder with jitter) silently loosened by a code path,
-  config interpretation, or default change. Such a change is a security bug,
-  not a preference.
+- **Etiquette-default regression** — the published safety posture
+  (`-rate` default 0 = uncapped pace, `-threads 1` sequential window, the
+  per-host breaker: 3 failures then a 15 s cooldown, the 8 s per-probe
+  timeout) silently loosened by a code path, config interpretation, or
+  default change. Such a change is a security bug, not a preference.
 - **Classifier integrity** — verdicts, scores or flags (including
   `pq_hybrid`/`pq_pure` classification and the HNDL flag) that misstate a
   handshake observation; drift between IANA-derived tables and the engines
@@ -64,9 +64,9 @@ other jurisdictions have their own equivalents.
 - Registry-derived tables carry a snapshot date, provenance and regeneration
   command; engines must never hardcode codepoints.
 
-**Known boundary, stated plainly:** the project is at the `2026.01-rc1`
-release-candidate cut; CI gates prove spec conformance on fixtures, not
-production readiness.
+**Known boundary, stated plainly:** the project is at the `2026.01`
+general-availability cut (2026-10-22); CI gates prove spec conformance on
+fixtures, not production readiness.
 
 Open a [general issue](https://github.com/shsingh/pqscan/issues/new) for
 non-sensitive questions; security reports follow the channels above.

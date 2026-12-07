@@ -107,7 +107,7 @@ subfinder -d shain.io -silent | httpx -silent -p 443 | pqscan -jsonl
 ```
 
 Each line is schema-1 JSON; the record shape is specified in
-[`docs/spec.md#7-data-contract-record-and-pipelines`](docs/spec.md#7-data-contract-record-and-pipelines).
+[`docs/spec.md#57-output-and-chainability`](docs/spec.md#57-output-and-chainability).
 For lists held in files, the adapters `-from-httpx` and `-from-naabu`
 parse the same dialects (the scheme and the path strip inside). `-l -`
 reads the pipe explicitly.

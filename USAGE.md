@@ -16,9 +16,9 @@ DESCRIPTION
     pqscan reads the cipher-configuration plane of remote endpoints.
     Two handshake planes:
 
-      TCP : crypto/tls as the negotiation core; uTLS carries the hello
-            construction (forced group lists, explicit key shares, browser
-            fingerprint presets).
+      TCP : crypto/tls as the negotiation core and the hello
+            construction; the share-less raw first-flight offer forces
+            the non-stdlib groups (uTLS presets stay planned).
       UDP : quic-go carries TLS 1.3 inside QUIC v1 (h3), with the same
             group control.
 
@@ -161,7 +161,7 @@ DESCRIPTION
                           10024 hybrids + the obsolete Kyber drafts).
                           The offer set's observations record in the
                           record's handshake block (the first accepted
-                          hybrid). The per-probe findings ride the
+                          hybrid). The per-probe findings enter the
                           record's deep block (mode pq, attempt/ok/
                           rejected + findings[] — the deep executor's
                           shape). A draft acceptance sets HNDL.
@@ -212,7 +212,8 @@ DESCRIPTION
                           the pool (their SNI is the host). Default
                           off: an IP target's SNI stays the bare
                           literal without the flag.
-    -timeout secs           Per-probe timeout (default 8s with +-20%% jitter).
+    -timeout secs           Per-probe timeout (default 8s; the +-20%%
+                            jitter stays planned).
     -connect-timeout secs   TCP/UDP connect timeout (default 2s).
     -retries n              Transient-only retries (default 1; protocol
                             rejections never retried).
@@ -259,9 +260,9 @@ DESCRIPTION
                          per target (chains into nuclei/httpx).
     -text                One human line per target (the default
                         format: group= class= suite= version= alpn= ...).
-                        The format-parity tails ride when present:
+                        The format-parity tails appear when present:
                         deep=<plan>:<N>p/<N>ok/<N>rej (the executed
-                        plan's counts; -mode pq rides the same tail as
+                        plan's counts; -mode pq gives the same tail as
                         deep=pq:<N>p/<N>ok/<N>rej); cert=<sigAlg>/
                         <keyAlg> with +pq-sig/+pq-key/+dual markers
                         when true; the ptr=/sni= enrichment; and the
@@ -283,8 +284,10 @@ DESCRIPTION
                       failure warns in the diagnostics; the scan
                       continues.
     -silent           Only results (no banners/logging).
-    -sorted           Buffered, input-ordered output (default streams
-                      unordered as targets complete).
+    -sorted           Buffered, ordered output (planned). The shipped run
+                      encodes after the scan: records in composed input
+                      order, stdout results-only. Streaming emission
+                      stays planned; this flag names that surface.
 
     LEGACY MODULE (opt-in)
     -legacy modules   heartbleed,ccs,robot,sslv3-class probes; off by
@@ -301,7 +304,7 @@ EXAMPLES
         google.com:443 group=X25519MLKEM768 class=pq_hybrid suite=TLS_AES_128_GCM_SHA256 version=tls-1.3 alpn=h2 quic_neg=X25519MLKEM768 quic_class=pq_hybrid cert=ecdsa-with-SHA256/ECDSA pq=pq-partial(40)
 
     One schema-1 record per line, chain-ready (the rating and the
-    certificate analytics ride every record):
+    certificate analytics appear on every record):
 
         $ pqscan -u google.com -jsonl
         {"schema":1,"mode":"fast","target":{"input":"google.com","host":"google.com","ip":"","port":443,"ptr":"","sni_used":""},"handshake":{"negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":true,"state":"negotiated","negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","discovered":{"alt_svc_h3":true,"h3_direct":true}},"cert":{"sig_alg":"ecdsa-with-SHA256","sig_pq":false,"key_alg":"ECDSA","key_pq":false,"dual":false},"pq":{"score":40,"label":"pq-partial","hndl":false,"summary":"negotiated_pq_hybrid(+40)"},"error":""}
@@ -360,7 +363,8 @@ EXIT STATUS
           (flag-parse errors, no targets, unknown -mode/-deep/-sni, a
           bogus -shard spec, -resume without -o, -explain under a
           machine output format).
-    130   Interrupted (Ctrl-C drains before exit; WAL retained).
+    130   Interrupted (planned: no SIGINT handler exists in the tree
+          yet).
 
 ENVIRONMENT
     PQSCAN_INTEGRATION=1   Enables the live-network test suite (never
