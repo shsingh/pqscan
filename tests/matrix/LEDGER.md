@@ -15,8 +15,20 @@ the ledger behind those boxes.
 One truth for what is valid: the shared domain table
 [`domains.json`](domains.json) (this directory) — 28 array parameters, 7
 constraint rows over the prereq / conflict / alias / meta-exclusion classes —
-consumed by both the covering array and the battery's sampler. The chain
-inputs are the pinned captures under
+consumed by both the covering array and the battery's sampler.
+
+Lineage note (the post-GA audit, 2026-12-07, tree `3eebde6`): issue
+[#147](https://github.com/shsingh/pqscan/issues/147) planned the scan plane at
+23 parameters (26 registered minus the `-version`/`-completion` meta paths).
+[PQ-53's landing](https://github.com/shsingh/pqscan/pull/152) carried 27
+documented parameters — the planned set plus `-version`, `-completion`,
+`-debug`, `-debug-out` — over an 18-case array (`M0001`–`M0018`). PQ-55's
+[landing](https://github.com/shsingh/pqscan/pull/158) added `-from-nuclei`
+and two array cells; the table reads 28 documented parameters over 20 cases
+(`M0001`–`M0020`) since. This note reconciles the #147 planning figure with
+the live table.
+
+The chain inputs are the pinned captures under
 [tests/fixtures/chains/README.md](../fixtures/chains/README.md), the
 pinned-command doctrine home (exactly one pinned capture command per adapter
 input dialect, version-stamped in the fixture header). Upstream authority for
@@ -69,7 +81,7 @@ Origin: the combination invariants over the unenumerated space — issue
 [#155](https://github.com/shsingh/pqscan/pull/155). Sources of truth:
 [`battery_test.go`](battery_test.go) with
 [`harness_test.go`](harness_test.go) (the shared materializeToken helper).
-The suite rides the shared domain table and the real loopback fixture.
+The suite uses the shared domain table and the real loopback fixture.
 
 | Suite | Landed | Pins |
 |---|---|---|
@@ -118,9 +130,9 @@ anchor names where its contract lives.
 | `explain-refused-under-csv` | 2026-10-20 | the same refusal class over the csv selector ([the output and chainability contract](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)) |
 | `sni-strict-sni-refused` | 2026-10-20 | the spec's authored-ahead `-sni strict-sni` token is outside the live valid domain; the CLI refuses it naming the value ([targeting and discovery](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)) |
 | `source-floor-refusal` | 2026-10-20 | no target specified: no `-u`/`-l`/`-from-*`/`--` member on the line (the /dev/null stdin carries no implicit source) ([targeting and discovery](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)) |
-| `implicit-empty-pipe-refusal` | 2026-10-20 | the implicit piped-stdin dialect: an empty pipe refuses with its own honest line — a distinct documented class from the argv source floor ([the output and chainability contract](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)) |
+| `implicit-empty-pipe-refusal` | 2026-10-20 | the implicit piped-stdin dialect: an empty pipe refuses with its own refusal line — a distinct documented class from the argv source floor ([the output and chainability contract](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)) |
 | `marker-empty-stdin-refusal` | 2026-10-20 | the `--` marker with an empty stdin: nothing arrived, nothing scanned — the refusal names the floor ([targeting and discovery](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)) |
-| `list-flag-empty-stdin-refusal` | 2026-10-20 | an empty pipe through `-l -` (the stdin-file alias) still refuses with the honest line ([targeting and discovery](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)) |
+| `list-flag-empty-stdin-refusal` | 2026-10-20 | an empty pipe through `-l -` (the stdin-file alias) still refuses with the refusal line ([targeting and discovery](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)) |
 | `resume-requires-o-refusal` | 2026-10-20 | the resume prereq: no `-o` means no journal path to read ([targeting and discovery](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)) |
 | `deep-cap-outside-deep-is-inert` | 2026-10-20 | not a refusal: the `-deep` cap outside `-mode deep` is the documented silent no-op — exit 0 with one well-formed record; the CLI refuses the `-deep` VALUE only ([the deep-mode scheduling plan](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)) |
 | `deep-value-refused` | 2026-10-20 | the `-deep` VALUE class refuses naming the value, want standard \| full ([USAGE, exit status](https://github.com/shsingh/pqscan/blob/main/USAGE.md#exit-status)) |

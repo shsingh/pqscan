@@ -27,13 +27,14 @@ The specification ([`docs/spec.md`](docs/spec.md)) is in force.
 - **pq mode** — the forced PQ-group offer set (the registered PQ
   codepoints). The classifier reads the PQ signatures and the
   certificates. Every target takes one readiness rating; the HNDL risk
-  flag rides on a draft acceptance.
-- **the two planes** — TCP (crypto/tls + uTLS) and QUIC (quic-go) on
+  flag marks a draft acceptance.
+- **the two planes** — TCP (crypto/tls; uTLS presets planned) and
+  QUIC (quic-go) on
   UDP/443. HTTP/1.1 and h2 negotiate by ALPN. h3 runs through the direct
   QUIC handshake.
 - **chainable** — the inputs: hosts, `host:port`/`ip:port`,
   `scheme://host[:port]` spec lines (the scheme strips), the piped stdin,
-  the subfinder/httpx/naabu/masscan output forms. The outputs: JSONL, CSV,
+  the subfinder/httpx/naabu/nuclei output forms. The outputs: JSONL, CSV,
   text, URLs.
 
 ## Measured performance
@@ -87,7 +88,7 @@ implements through the heading anchors.
 |---|---|
 | Problem statement | [`docs/spec.md#1-problem-statement`](docs/spec.md#1-problem-statement) |
 | Goals and non-goals | [`docs/spec.md#2-goals-and-non-goals`](docs/spec.md#2-goals-and-non-goals) |
-| Related work | [`docs/spec.md#3-related-work--honest-survey`](docs/spec.md#3-related-work--honest-survey) |
+| Related work | [`docs/spec.md#3-related-work--the-plain-survey`](docs/spec.md#3-related-work--the-plain-survey) |
 | Language decision | [`docs/spec.md#4-language-decision-go-or-rust`](docs/spec.md#4-language-decision-go-or-rust) |
 | Feature set | [`docs/spec.md#5-feature-set`](docs/spec.md#5-feature-set) |
 | Chaining recipes | [`docs/spec.md#6-chaining-reference-implementations`](docs/spec.md#6-chaining-reference-implementations) |
@@ -112,8 +113,10 @@ carry the current state.
 **Engineering standard — watched RED ([ADR-0002](docs/adr/0002-watched-red-merge-gate.md)):** every behavioural change goes in as a RED→GREEN pair. The failing test exists and runs first. The PR records the RED output verbatim. See [CONTRIBUTING.md](CONTRIBUTING.md) for the hypothesis-first procedure.
 
 Scan only the systems the operator owns or holds authorisation to test. The
-tool's etiquette defaults (the rate caps, the per-subnet concurrency, the
-circuit breakers) are published defaults and security-relevant.
+shipped defaults: `-rate 0` = uncapped, `-threads 1`, the per-host breaker
+(3 failures, a 15 s cooldown), the 8 s probe timeout. Each is a published
+default and security-relevant; the designed rate caps and per-subnet
+ceilings stay planned.
 
 ## Licence
 

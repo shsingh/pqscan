@@ -95,6 +95,9 @@
         "group_class": {
           "type": "string"
         },
+        "udp_blocked": {
+          "type": "boolean"
+        },
         "discovered": {
           "type": "object",
           "properties": {
@@ -109,6 +112,9 @@
             "alt_svc_h3",
             "h3_direct"
           ]
+        },
+        "mismatch": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -222,6 +228,9 @@
     "schema": {
       "type": "integer",
       "const": 1
+    },
+    "mode": {
+      "type": "string"
     }
   }
 }

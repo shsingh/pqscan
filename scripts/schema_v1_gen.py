@@ -53,6 +53,27 @@ def main():
         if k in rec:
             schema["properties"][k] = build(rec[k])
     schema["properties"]["schema"] = {"type": "integer", "const": 1}
+    # mode is schema-required on every record (the encoders write it
+    # unconditionally); the golden capture pins the shape as a plain string.
+    schema["properties"]["mode"] = {"type": "string"}
+    # QuicRecord (internal/out/out.go) carries two omitempty fields the
+    # golden capture never exercises (no udp_blocked/mismatch line in
+    # tests/goldens/record.jsonl). The overlay documents them as OPTIONAL
+    # quic properties in the struct's tag order; they never join a required
+    # list (absent = consistent on a live record).
+    quic = schema["properties"]["quic"]
+    quic_optional = {"udp_blocked": {"type": "boolean"}, "mismatch": {"type": "boolean"}}
+    quic_wire_order = ["attempted", "state", "negotiated", "group_name",
+                       "group_class", "udp_blocked", "discovered", "mismatch"]
+    unknown = set(quic["properties"]) - set(quic_wire_order)
+    if unknown:
+        raise ValueError(
+            f"quic_wire_order misses generated fields: {sorted(unknown)}")
+    quic["properties"] = {k: quic["properties"].get(k, quic_optional.get(k))
+                          for k in quic_wire_order}
+    # The overlay keys stay omitempty-optional forever: a future golden line
+    # that exercises them must not flip them into the schema's required list.
+    quic["required"] = [k for k in quic["required"] if k not in quic_optional]
     if "ts" in rec:
         schema["properties"]["ts"] = {"type": "string", "format": "date-time"}
 
