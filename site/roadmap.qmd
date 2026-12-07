@@ -1,11 +1,15 @@
+---
+title: Roadmap
+---
+
 # Roadmap
 
-Live work runs on the [pqscan Roadmap board](https://github.com/users/shsingh/projects/6)
-(Target and Status fields set execution order and state) with the work
-register on [issue #4](https://github.com/shsingh/pqscan/issues/4) — native
-`blocked-by` edges enforce the order.
+Live work runs on the
+[pqscan Roadmap board](https://github.com/users/shsingh/projects/6). The
+Target and Status fields set execution order and state. The pinned work
+register tracks the lane map on the issue tracker; native `blocked-by`
+edges enforce the order.
 
-The milestone ladder lived on this page through the `2026.01`
-candidates; the record lives in the repository's milestones and the
-closed issue register. The current truth is the releases and the live
-CLI surface.
+The milestone ladder lived on this page through the `2026.01` candidates.
+Its record sits in the repository's milestones and the closed issue
+register. The current truth is the releases and the live CLI surface.

@@ -14,12 +14,14 @@ rating. The tool composes with the import toolset: target lines in, streaming
 JSONL out. The `2026.01` release is live and attested. The
 written specification is in force.
 
-**Read the research paper (PDF):** [paper.pdf](pqscan-paper.pdf). The paper is
+**Read the research paper (PDF):** [the paper](pqscan-paper.pdf). The paper is
 the research companion to the written specification.
 
 ## What the record shows
 
-Each record carries five parts.
+The record contract has eight required keys: schema, mode, target,
+handshake, quic, cert, pq and error. The engine writes one record per
+target. The record shows, per target:
 
 - one negotiated key-group, for example X25519MLKEM768
 - one cipher suite and one protocol version
@@ -82,10 +84,10 @@ model and the budget decomposition: [Design](design.qmd).
 ## Start
 
 The [release page](https://github.com/shsingh/pqscan/releases) carries
-attested static binaries for linux (amd64/arm64) and darwin/arm64. The three
-lines below install the tool. The full matrix — source installs, checksum and
-SLSA verification steps, Windows — lives in
-[`INSTALL.md`](https://github.com/shsingh/pqscan/blob/main/INSTALL.md).
+attested static binaries for linux (amd64/arm64), darwin (amd64/arm64) and
+windows/amd64. The three lines below install the tool. The full matrix —
+source installs, checksum and SLSA verification steps — lives in
+[the install guide](https://github.com/shsingh/pqscan/blob/main/INSTALL.md).
 
 ```bash
 brew tap shsingh/tap && brew install pqscan        # macOS
@@ -124,13 +126,13 @@ QUIC handshake parameters, certificates, PQC classification.
 
 Scan only owned or authorised systems. Report findings privately. See
 [Security](https://github.com/shsingh/pqscan/security/advisories/new) and
-[`SECURITY.md`](https://github.com/shsingh/pqscan/blob/main/SECURITY.md).
+[the security policy](https://github.com/shsingh/pqscan/blob/main/SECURITY.md).
 
 ## Contact
 
 | | |
 |---|---|
 | Author | **Shain Singh** — [shain.singh@owasp.org](mailto:shain.singh@owasp.org) |
-| PGP | PQ `4782E4E6B734FCA0D5DA7EB134089DA2AA306113C755E8290C626905BA1E153E` — [fetch by email](https://keys.openpgp.org/vks/v1/by-email/shain.singh@owasp.org) · RSA `9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712` — [fetch](https://github.com/shsingh.gpg) |
+| PGP | PQ 4782E4E6B734FCA0D5DA7EB134089DA2AA306113C755E8290C626905BA1E153E — [fetch by email](https://keys.openpgp.org/vks/v1/by-email/shain.singh@owasp.org) · RSA 9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712 — [fetch](https://github.com/shsingh.gpg) |
 | Security reports | [Private vulnerability reporting](https://github.com/shsingh/pqscan/security/advisories/new) / email encrypted to the key above — never a public issue |
 | Governance | [Governance page](governance.qmd) · [commit-signing verification](governance.qmd#commit-signing) |

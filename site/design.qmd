@@ -1,3 +1,7 @@
+---
+title: Design
+---
+
 # Design and architecture
 
 ## Where the time goes
@@ -79,8 +83,8 @@ matrix: 80 probes on the current registry snapshot. The list auto-tracks
 ## PQC classification
 
 Every negotiated or observed parameter gets its class from the generated
-registry tables: `pq | pq_hybrid | classic | draft | unknown`. The readiness
-rating rides the record as `pq=<label>(<score>)`. The bands: `pq-ready`,
+registry tables: `pq | pq_hybrid | classic | draft | unknown`. The record
+shows the readiness rating as `pq=<label>(<score>)`. The bands: `pq-ready`,
 `pq-ready-hybrid`, `pq-partial`, `pq-missing`. The record also carries the
 **HNDL flag**. HNDL names a classic-only key exchange with long-lived
 certificates. Recorded traffic then stays decryptable to a future quantum

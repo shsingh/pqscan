@@ -1,3 +1,7 @@
+---
+title: Recipes
+---
+
 # Recipes — tool import and chain examples
 
 The recipes follow the cookbook grammar. *Problem* names the operational
@@ -7,7 +11,7 @@ carries the captured output of that run. Nothing here is aspirational.
 `pqscan` reads upstream output as input lines. It needs no extra flag
 unless the format needs disambiguation.
 
-``` {mermaid}
+```{mermaid}
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui","fontSize":"14px","primaryColor":"white","primaryTextColor":"rgb(39,128,227)","primaryBorderColor":"rgb(17,17,17)","lineColor":"rgb(52,58,64)","clusterBkg":"white","clusterBorder":"rgb(113,38,249)","clusterLabelBackground":"white"},"flowchart":{"curve":"basis","nodeSpacing":50,"rankSpacing":70,"padding":30,"subGraphTitleMargin":{"top":0,"bottom":16},"edgeLabelBackground":"white","htmlLabels":true}}}%%
 flowchart TB
   subgraph DISC["Discovery layer — compose, not rebuild"]
@@ -50,9 +54,9 @@ subfinder -d shain.io -silent \
   | pqscan -jsonl -o assets.jsonl
 ```
 
-**Observation.** One schema-1 record per endpoint. This run's chain found
-4 alive endpoints. The first record carries the tools' stamps at capture
-time: subfinder v2.16.0 → httpx v1.12.0:
+**Observation.** One schema-1 record per endpoint. This run's chain read
+the shain.io zone and found 4 alive endpoints. The first record keeps the
+tools' stamps at capture time: subfinder v2.16.0 → httpx v1.12.0:
 
 ```json
 {"schema":1,"mode":"fast","target":{"input":"oi.shain.io","host":"oi.shain.io","ip":"","port":443,"ptr":"","sni_used":""},"handshake":{"negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":false,"state":"skipped: no alt-svc h3 hint","negotiated":0,"group_name":"","group_class":"","discovered":{"alt_svc_h3":false,"h3_direct":false}},"cert":{"sig_alg":"sha256WithRSAEncryption","sig_pq":false,"key_alg":"RSA","key_pq":false,"dual":false},"pq":{"score":40,"label":"pq-partial","hndl":false,"summary":"negotiated_pq_hybrid(+40)"},"error":""}
@@ -146,7 +150,7 @@ the TCP plane reached an ssh service) and the https port's record:
 ```
 
 **Discussion.** The adapters feed the SAME composition the
-`-u`/`-l`/`--` parse path uses. `internal/target` strips the dialect
+`-u`/`-l`/`--` parse path uses. The target-input grammar strips the dialect
 decoration. Every line goes through the one grammar. One dedupe step
 serves every input source in flag order. The key is host:port; first
 occurrence wins. A bad line refuses the run named by its flag (exit 64).
@@ -343,7 +347,7 @@ suite/TLS_CHACHA20_POLY1305_SHA256@1.3           refused    not-offerable on tls
 suite/TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA@1.2     rejected   remote error: tls: handshake failure
 ```
 
-The QUIC plane's rungs ride the same list. The v2 rung answers the
+The QUIC plane's rungs sit on the same list. The v2 rung answers the
 version-negotiation miss here as a rejected row, verbatim:
 
 ```text
@@ -377,7 +381,7 @@ pqscan -u google.com -mode pq -jsonl
 **Observation.** (live) The record's handshake block carries the offer
 set's first ACCEPTED hybrid. The offer set lands as a deep-mode-shaped
 block: `mode:"pq"` with the counts `8 attempted / 1 ok / 7 rejected`
-and one finding per rung. The `-text` line rides the same counts as the
+and one finding per rung. The `-text` line carries the same counts as the
 tail `deep=pq:8p/1ok/7rej`:
 
 ```text
@@ -395,7 +399,7 @@ in operator words:
 ```
 
 **Discussion.** `-mode pq` runs the PQ offer set: 4585–4590 plus the
-Kyber drafts (25497/25498). The readiness rating rides the record's `pq`
+Kyber drafts (25497/25498). The readiness rating sits in the record's `pq`
 block. A draft-HRR acceptance trips `pq.hndl` — the
 harvest-now-decrypt-later flag. Material intercepted against a
 draft-group handshake decrypts when the draft breaks. The rest of the
@@ -432,7 +436,7 @@ suite/TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA@1.2   accepted   negotiated TLS_ECDHE
 **Discussion.** Each suite probe is its OWN handshake: it offers ONE
 suite (offer-one / observe-accept). No shared negotiation sits behind
 the row. An `accepted` row is unambiguous. TLS 1.0–1.2 suites are
-individually forceable. TLS 1.3's ciphers ride one fixed set.
+individually forceable. TLS 1.3's ciphers use one fixed set.
 `crypto/tls` cannot restrict it. Those rows read `refused` with the
 reason in the detail. The 1.3 SET acceptance still shows in the record's
 `handshake.suite`. The profile handshake sets that field. The
@@ -503,7 +507,7 @@ group/29      accepted   negotiated x25519, suite TLS_AES_128_GCM_SHA256, tls-1.
 is the group refused at the ClientHello. The `tls: handshake failure`
 form is the server's stricter mid-handshake reply. Either way the
 server ANSWERED and said no. That is a finding, not a failure.
-`refused` rows are the honest tool boundary: no stdlib share exists for
+`refused` rows state the tool's boundary: no stdlib share exists for
 that codepoint yet. The HRR finding closes the set. The client
 withholds everything. The server DEMANDS a group in its
 HelloRetryRequest. That demand is the last acceptability datum.
@@ -528,9 +532,9 @@ sigalg/mldsa65   refused   not-offerable: the raw ClientHello path pins its sign
 sigalg/mldsa87   refused   not-offerable: the raw ClientHello path pins its signature_algorithms list (custom-list offers are not offered)
 ```
 
-**Discussion.** The certificate analytics are provable today. They ride
-the record's `cert` block: the leaf chain's signature algorithm
-(`ecdsa-with-SHA256`), the key algorithm, the PQ-ness, the dual-cert
+**Discussion.** The certificate analytics are provable today. They sit in
+the record's `cert` block. The block shows the leaf chain's signature
+algorithm (`ecdsa-with-SHA256`), the key algorithm, the PQ-ness, the dual-cert
 rule. `cert.dual` goes true when a classical-signed and a PQ-signed
 member coexist in the offered chain. Custom signature_algorithms offers
 in the raw ClientHello are the planned surface. Until then, the sigalg
@@ -699,7 +703,7 @@ pqscan: progress: 2/2 targets scanned
 file. Every completed target lands there fsync-batched, under a
 monotone sequence and a run id. A SIGKILL loses nothing but the socket
 in flight. The output may run short. The journal does not. A resume
-replays completed targets into the output (records ride through
+replays completed targets into the output (records pass through
 unchanged). It probes only the difference. A run restarted with a
 different target list composes: the journal's keys are `host:port`,
 deduped in input order. The SLO: CI measures a 50-target run at ≤ 6 s
@@ -763,8 +767,8 @@ rubric sum. `pq.label` carries the band (`pq-ready` ≥ 80,
 `pq.hndl` is the harvest-now-decrypt-later flag. It goes true when an
 obsolete draft group accepts the handshake. Material intercepted
 against such a handshake decrypts when the draft breaks. Escalate on
-`hndl`. Treat the sub-60 bands as the worklist. The rubric feeds on the
-negotiated-plane facts today. The certificate signature analytics ride
+`hndl`. Treat the sub-60 bands as the worklist. The rubric reads the
+negotiated-plane facts today. The certificate signature analytics sit in
 the `cert` block. `pq.score` rises through the same field as the deep
 findings wire in.
 
@@ -818,7 +822,7 @@ zero-populated probe blocks read as the never-ran lines):
 formats refuse it (exit 64, `pqscan: -explain applies to text output
 only (drop the -jsonl selector)`). Every tail the text line carries
 (`cert=sig/key`, the `deep=` counts, `ptr=`/`sni=` enrichment) has its
-counterpart in the reading. The human format tells the same story the
+counterpart in the reading. The human format reports the same facts the
 machine formats carry.
 
 ### Self-explanation: -version and the completion scripts
@@ -851,8 +855,8 @@ complete -F _pqscan_completions pqscan
 a flag takes a path, plus BOTH dash spellings (`--word` parses anywhere
 `-word` does).
 The completions offer both spellings. Install one-liners and the
-persisted locations live in INSTALL.md. Re-run the generator after an
-upgrade. The completion then matches the binary. The `-version` stamp
+persisted locations live in [the install guide](https://github.com/shsingh/pqscan/blob/main/INSTALL.md).
+Re-run the generator after an upgrade. The completion then matches the binary. The `-version` stamp
 is the release stamp on packaged builds.
 
 ## Downstream
@@ -957,7 +961,7 @@ Pre-filter there; hand the FQDNs forward.
 | the HTTP probe | -http | planned |
 | CIDR expansion | -cidr and CIDR spec lines (per-address expansion is not supported; tracked for follow-up) | planned |
 
-The usage-drift gate in CI keeps USAGE.md and this map honest: a flag
-without a man-page row fails the PR. A row outside the
+The usage-drift gate in CI checks this map against the flag reference. A
+flag without a man-page row fails the PR. A row outside the
 implemented+planned set fails the PR. The flag map is where a new
 operator starts.
