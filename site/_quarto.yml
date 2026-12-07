@@ -46,6 +46,9 @@ website:
         href: https://github.com/shsingh/pqscan
         aria-label: "pqscan repository"
 
+filters:
+  - filters/include-links.lua
+
 format:
   html:
     theme: cosmo
