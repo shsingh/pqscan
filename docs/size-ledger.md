@@ -70,7 +70,7 @@ job 118572894846, 2026-10-20 — the dedicated run's log; the shared
 The darwin/arm64 SLO row above is a measured-and-reported reference, not a
 CI-enforced gate — and at this tree the reference is exceeded: 7,220,402
 bytes is 220,402 bytes above the 7,000,000-byte reference target. Recorded
-here as the honest reading; a size-lever pass for the reference target is a
+here as the plain reading; a size-lever pass for the reference target is a
 separate filed lane, not a silently relaxed row.
 
 ## The PQ-69 measurement (2026-10-22, the post-matrix tree)
@@ -82,7 +82,7 @@ v0.63.0 `http3` stack. The issue's contract pins that stack: patched
 frame code stays out. The release binary's reachable closure gains the
 http3 client machinery and its peers: `quic-go/qpack` v0.6.0,
 `x/net/http/httpguts`, `x/net/http2/hpack`, `x/net/idna`, `x/text`,
-`log/slog`. Every peer rides quic-go v0.63.0's own pinned versions. The
+`log/slog`. Every peer uses quic-go v0.63.0's own pinned versions. The
 lane chooses no version.
 
 Measured on the PQ-69 tree, release flags (`-trimpath -ldflags "-s -w"`,
@@ -97,13 +97,16 @@ Measured on the PQ-69 tree, release flags (`-trimpath -ldflags "-s -w"`,
 
 Reading:
 
-- The functional h3 rung costs **442,368 bytes** at both toolchains
-  (go1.27.2 split: the http3 client machinery itself = 364,544 bytes;
-  the packages' import closure = 77,824 bytes — the qpack/hpack static
-  tables are globals; they link with any http3 import; the fixture
-  location plays no part). The thinnest pinned-stack landing
-  (fixtures and exchange body stubbed away; the client-path import
-  kept) measures 8,007,840 bytes on go1.27.2.
+- The functional h3 rung costs **442,368 bytes** on go1.27.2 and
+  **450,560 bytes** on go1.26.0 (the table's own deltas: 8,085,664 −
+  7,643,296 and 7,581,858 − 7,131,298 — the machine check of 2026-12-07
+  cured this row's first landing, which read one delta "at both
+  toolchains"). The go1.27.2 split: the http3 client machinery itself =
+  364,544 bytes; the packages' import closure = 77,824 bytes — the
+  qpack/hpack static tables are globals; they link with any http3
+  import; the fixture location plays no part. The thinnest pinned-stack
+  landing (fixtures and exchange body stubbed away; the client-path
+  import kept) measures 8,007,840 bytes on go1.27.2.
 - **The enforcement number = the CI `size-gate` job, go1.26.0, the
   go.mod-pinned chain: 7,581,858 bytes = 418,142 bytes (~5.2%) under
   the 8,000,000 SLO. The required checks stay green.** The gate never
@@ -194,8 +197,8 @@ Verdict:
   is already applied: its delta is consumed in every recorded row, not pending.
 - The residual knobs measure +0: `-gcflags=all=-dwarf=false` (the linker's `-w`
   already drops the DWARF), the `-X` stamp and the buildid override
-  (byte-identical outputs). No flag-level lever remains that honestly reaches
-  7,000,000: the measured-best darwin/arm64 build IS the recipe's build,
+  (byte-identical outputs). No flag-level lever remains that reaches
+  7,000,000: the measured-best darwin/arm64 build equals the recipe's build,
   7,220,402 bytes.
 - What the growth is: the stripped release binary's section anatomy (`size -m`)
   is `__text` 3,051,348, `__gopclntab` 2,632,652, `__go_type` 734,744,
@@ -204,12 +207,12 @@ Verdict:
   packages are `internal/out` 29,296, `internal/tlsx` 13,008, `internal/deepplan`
   12,544 (the record/finding encode and the adapter/plan surfaces the issue
   names); all repo packages sum ≈ 92 KB; quic-go ≈ 374 KB. The +774,464-byte
-  growth rides the wider reachable surface the new lanes register (more
+  growth comes from the wider reachable surface the new lanes register (more
   dep/stdlib surface and its metadata for the adapter, finding and
   error-contract work), and carries a toolchain share on the SAME tree and
   flags of +511,998 bytes (go1.27.2 vs go1.26.0 on linux/amd64: 7,643,296 vs
   7,131,298).
-- The honest path to the 7,000,000 reference therefore runs through (a) the
+- The reachable path to the 7,000,000 reference therefore runs through (a) the
   `-tags lite` QUIC-plane drop (lever 2 — its own paired lane; the saving is
   measured there, not asserted here), or (b) a REVIEWED reference-target
   amendment. Neither is applied here: this lane does not relax the gate. The
@@ -321,12 +324,12 @@ Why the amendment lands now:
   tree. The http3 surface exceeds that margin.
 - The darwin/arm64 reference (7,000,000) was already exceeded on the same
   tree (the 220,402-byte reading the PQ-63 evaluation recorded). The reviewed
-  amendment is the honest close for that lane (the PQ-63 verdict's option
+  amendment is the recorded close for that lane (the PQ-63 verdict's option
   (b)); option (a), the `-tags lite` lever, stays planned in the levers list
   above.
 - The bound stays a reviewed contract item: the gate keeps one binding
-  constant, the CI job keeps its matching assert, and the amendment rides
-  this ledger with its measured rows.
+  constant, the CI job keeps its matching assert, and the amendment lands
+  in this ledger with its measured rows.
 
 The verdict's decision record: issue [#167](https://github.com/shsingh/pqscan/issues/167)
 named the paths; issue [#183](https://github.com/shsingh/pqscan/issues/183)
