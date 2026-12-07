@@ -256,9 +256,10 @@ The rating bands (the readiness rubric, clamped 0–100): `pq-ready` ≥ 80,
 scan-error surfaces as 0 (`error` set; a zero-signal scan is an error
 state, not a grade). The shipped verdict block is the schema's `pq`
 object: `score`, `label`, `hndl`, `summary`. The `hndl` boolean is the
-harvest-now-decrypt-later flag: a server that accepts an obsolete-draft
-PQ group keeps a classical half that a future CRQC decrypts (the flag
-means "harvestable"). The planned boolean set — `kex_pq`,
+scanner's harvest-now-decrypt-later warning: it sets on any server that
+accepts an obsolete-draft PQ group — the classical half of such a hybrid
+stays decryptable to a future CRQC, and the flag is the warning, not a
+proven session break. The planned boolean set — `kex_pq`,
 `auth_pq_signal`, `cert_pq` — stays a design item (planned); no build
 records them yet.
 
@@ -469,7 +470,7 @@ Design rules:
 | Global rate cap | `-rate 0` = uncapped (the shipped default); the designed 20k/s etiquette cap stays a planned budget | internet recipes use ≤ 5 conns/IP/s |
 | DNS in-flight | the bounded pool over the system resolver: 4 workers, a 2 s budget, a 1024-entry LRU (shipped); the 256-entry EWMA pool stays planned | PTR storms must not starve handshakes — separate budget |
 | Breaker | 3 consecutive failures open; the host cools 15 s (shipped) | per-host keyed; the per-/24 and per-ASN breaker classes stay planned |
-| Handshake deadline ladder | probe total 8 s with ±20 % jitter (shipped); the connect 2 s / handshake 4 s split stays planned | the ladder bounds the tail |
+| Handshake deadline ladder | probe total 8 s (shipped); the ±20 % jitter and the connect 2 s / handshake 4 s split stay planned | the ladder bounds the tail |
 | Retries | 1, transient-only (RST/timeout) (planned) | the tree carries no retry pass; protocol rejections are results, never retried |
 | Result channel | the window-depth buffer (shipped); the designed 10k-entry backpressure queue stays planned | WAL keeps flushes off the hot path |
 
@@ -597,7 +598,7 @@ CLI surface.
 
 ### 10.4 Ethics and rate safety (shipped, documented)
 
-- Conservative defaults (the shipped engine: `-rate 0` = uncapped, `-threads 1`, the 15 s breaker cooldown, the 8 s probe timeout with ±20 % jitter); the designed 20k/s rate cap and the per-subnet concurrency stay planned budgets. The `-rate` flag raises the pace inside controlled environments.
+- Conservative defaults (the shipped engine: `-rate 0` = uncapped, `-threads 1`, the 15 s breaker cooldown, the 8 s probe timeout; the designed ±20 % jitter stays planned); the designed 20k/s rate cap and the per-subnet concurrency stay planned budgets. The `-rate` flag raises the pace inside controlled environments.
 - README section: the legal/ethical notes for mass scanning, the opt-out contact, plain framing per the zmap/masscan practice. The scan operator owns the ethics; the tool enforces the conservative defaults by construction, never by a policy claim.
 
 ## 11. Risks and mitigations

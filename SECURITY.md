@@ -25,11 +25,11 @@ let that happen *are*.
 
 High-value vulnerability classes here:
 
-- **Etiquette-default regression** — the published safety posture (global
-  rate caps, per-subnet concurrency ceilings, per-/24 and per-ASN circuit
-  breakers, deadline ladder with jitter) silently loosened by a code path,
-  config interpretation, or default change. Such a change is a security bug,
-  not a preference.
+- **Etiquette-default regression** — the published safety posture
+  (`-rate` default 0 = uncapped pace, `-threads 1` sequential window, the
+  per-host breaker: 3 failures then a 15 s cooldown, the 8 s per-probe
+  timeout) silently loosened by a code path, config interpretation, or
+  default change. Such a change is a security bug, not a preference.
 - **Classifier integrity** — verdicts, scores or flags (including
   `pq_hybrid`/`pq_pure` classification and the HNDL flag) that misstate a
   handshake observation; drift between IANA-derived tables and the engines

@@ -212,7 +212,8 @@ DESCRIPTION
                           the pool (their SNI is the host). Default
                           off: an IP target's SNI stays the bare
                           literal without the flag.
-    -timeout secs           Per-probe timeout (default 8s with +-20%% jitter).
+    -timeout secs           Per-probe timeout (default 8s; the +-20%%
+                            jitter stays planned).
     -connect-timeout secs   TCP/UDP connect timeout (default 2s).
     -retries n              Transient-only retries (default 1; protocol
                             rejections never retried).

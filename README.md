@@ -113,8 +113,10 @@ carry the current state.
 **Engineering standard — watched RED ([ADR-0002](docs/adr/0002-watched-red-merge-gate.md)):** every behavioural change goes in as a RED→GREEN pair. The failing test exists and runs first. The PR records the RED output verbatim. See [CONTRIBUTING.md](CONTRIBUTING.md) for the hypothesis-first procedure.
 
 Scan only the systems the operator owns or holds authorisation to test. The
-tool's etiquette defaults (the rate caps, the per-subnet concurrency, the
-circuit breakers) are published defaults and security-relevant.
+shipped defaults: `-rate 0` = uncapped, `-threads 1`, the per-host breaker
+(3 failures, a 15 s cooldown), the 8 s probe timeout. Each is a published
+default and security-relevant; the designed rate caps and per-subnet
+ceilings stay planned.
 
 ## Licence
 

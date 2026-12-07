@@ -65,8 +65,15 @@ def main():
     quic_optional = {"udp_blocked": {"type": "boolean"}, "mismatch": {"type": "boolean"}}
     quic_wire_order = ["attempted", "state", "negotiated", "group_name",
                        "group_class", "udp_blocked", "discovered", "mismatch"]
+    unknown = set(quic["properties"]) - set(quic_wire_order)
+    if unknown:
+        raise ValueError(
+            f"quic_wire_order misses generated fields: {sorted(unknown)}")
     quic["properties"] = {k: quic["properties"].get(k, quic_optional.get(k))
                           for k in quic_wire_order}
+    # The overlay keys stay omitempty-optional forever: a future golden line
+    # that exercises them must not flip them into the schema's required list.
+    quic["required"] = [k for k in quic["required"] if k not in quic_optional]
     if "ts" in rec:
         schema["properties"]["ts"] = {"type": "string", "format": "date-time"}
 
