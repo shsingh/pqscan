@@ -18,7 +18,7 @@ L ≈ one connect RTT + one handshake RTT — one more RTT when an HRR hop force
 The throughput for a pool of W concurrent connections is **T ≈ W / L**. The
 budget table below, not the thread count, sets the rate.
 
-## The pipeline: five bounded, streaming stages
+## The pipeline: five bounded stages (streaming emission planned)
 
 ```{mermaid}
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui","fontSize":"14px","primaryColor":"white","primaryTextColor":"rgb(39,128,227)","primaryBorderColor":"rgb(17,17,17)","lineColor":"rgb(52,58,64)"},"flowchart":{"curve":"basis","nodeSpacing":50,"rankSpacing":70,"edgeLabelBackground":"white","htmlLabels":true}}}%%

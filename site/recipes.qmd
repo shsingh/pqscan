@@ -719,7 +719,7 @@ machine consumption. The consumers need no bespoke parser.
 **Solution.**
 
 ```bash
-pqscan -l estate.txt -jsonl -o estate.jsonl        # streaming records
+pqscan -l estate.txt -jsonl -o estate.jsonl        # JSONL records
 pqscan -l estate.txt -csv  -o estate.csv           # spreadsheet-shaped
 pqscan -l estate.txt -urls | nuclei -silent -tags tls   # URL re-emission
 ```

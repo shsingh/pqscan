@@ -10,8 +10,8 @@ date: 2026-10-15
 pqscan is a command-line scanner. It reads one target or a target list. It
 writes one scan record per target. The record shows the target's TLS and QUIC
 configuration. The record also shows the target's post-quantum readiness
-rating. The tool composes with the import toolset: target lines in, streaming
-JSONL out. The `2026.01` release is live and attested. The
+rating. The tool composes with the import toolset: target lines in, JSONL
+records out; the run encodes at completion, records in composed input order. The `2026.01` release is live and attested. The
 written specification is in force.
 
 **Read the research paper (PDF):** [the paper](pqscan-paper.pdf). The paper is

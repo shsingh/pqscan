@@ -2,8 +2,8 @@
 title: "Record schema"
 ---
 
-The output contract: one schema-1 record per target per pass, streaming
-JSONL. The field lists below are the encoders' contract. The goldens in the
+The output contract: one schema-1 record per target per pass, JSONL out.
+The run encodes at completion, records in composed input order. The field lists below are the encoders' contract. The goldens in the
 test tree pin the byte shape. CI drift-checks the lists against the
 published [machine-readable schema](https://github.com/shsingh/pqscan/blob/main/docs/schema-v1.json).
 Full prose context:
