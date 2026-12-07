@@ -38,7 +38,7 @@ organization = "pqscan project"
 | **One-liner** | A small binary reads TLS and QUIC cipher configuration and the post-quantum readiness on every target; stdin → stdout, one JSON record per line, chainable. |
 | **Modelled on** | Capability breadth of cryptonice / gnutls-cli-debug; UX and chainability of httpx / nuclei / naabu. |
 | **Runtime shape** | One static binary, no runtime deps, cross-compiled for linux/macos (amd64, arm64), Windows best-effort. |
-| **Primary modes** | `fast` (single handshake per target), `deep` (gnutls-cli-debug-style exhaustive probing), `pq` (PQ-focused forced-group probing), `selftest`. |
+| **Primary modes** | `fast` (single handshake per target), `deep` (gnutls-cli-debug-style exhaustive probing), `pq` (PQ-focused forced-group probing), `selftest` (planned). |
 | **Scale ambition** | Comfortable on a single domain; honest to a /24; viable for one box scanning a whole IPv4 /8; whole-internet fast-pass is supported as a documented multi-box recipe with shards. |
 
 ---
@@ -93,7 +93,7 @@ No modern, fast, small, dependency-free tool carries the whole set:
 - No DTLS, SSH, SMB, VPN (IKEv2) cipher analysis in v1 (v2 candidates).
 - No centralised intelligence: pqscan is the *point tool* in a pipeline, not a database.
 
-## 3. Related work — honest survey
+## 3. Related work — the plain survey
 
 | Tool | What it does well | Why the repo does not adopt it |
 |---|---|---|
@@ -158,21 +158,23 @@ Both are viable for a scanner of this shape. The decision matrix below is writte
 | Single target flags | `-u host`, `-u host:port`, `-u https://host`, `-cidr 192.0.2.0/24`, `ip:port` in one input grammar |
 | List + stdin | `-l file`, stdin pipe (auto-detected), both mixed; dedupe (exact + recent-LRU) |
 | Ports | `-p 443` default; comma list, ranges (`8000-8100`); per-port handshake plan |
-| SNI strategies | `auto` (default): use SNI when hostname present; SNI-less IP probe otherwise; `ptr-then-ip`; `ip-only`; `strict-sni` (non-matching certs fail a readiness rating; the records stay) |
-| Reverse DNS | `-ptr` workers resolve PTR per IP (pooled UDP resolver, EWMA timeouts, negative cache) and promote the PTR hostname to SNI candidate; PTR is enrichment, never a blocker (never head-of-line blocking — Section 7.6) |
+| SNI strategies | `auto` (default): use SNI when hostname present; SNI-less IP probe otherwise; `ptr-then-ip`; `ip-only`; `strict-sni` (planned: non-matching certs fail a readiness rating; the records stay) |
+| Reverse DNS | `-ptr` workers resolve PTR per IP (the bounded pool over the system resolver: 4 workers, a 2 s budget, a 1024-entry LRU of positives; the EWMA timeouts and the negative cache stay planned) and promote the PTR hostname to SNI candidate; PTR is enrichment, never a blocker (never head-of-line blocking — Section 7.6) |
 | Sharding / resume | `-shard i/n` like zgrab2; `-resume` from WAL; `-stats` live rate/error view |
 
 ### 5.2 Modes
 
 - **`fast` (default):** one engineered handshake per (host, port): the
-  current browser-grade hello (uTLS preset, PQ-hybrid key share
-  preferred). The read: the negotiated parameters, the cert chain, ALPN
+  current browser-grade hello (the crypto/tls default set, PQ-hybrid
+  key share preferred; uTLS presets stay planned). The read: the
+  negotiated parameters, the cert chain, ALPN
   (h2 presence), the features. The optional one-shot HTTP probe: `-http`
   (off by default for raw IP sweeps; on for domain workflows).
 - **`deep`:** computes a per-target probe *plan* and executes it
   (Section 7.4). The set: version-by-version and suite-by-suite
-  "offer-one / observe-accept" enumeration, group enumeration (native
-  groups + uTLS-constructed non-stdlib groups), signature-algorithm
+  "offer-one / observe-accept" enumeration, group enumeration (the
+  native set + the share-less raw first-flight offer's non-stdlib and
+  obsolete groups), signature-algorithm
   negotiation, HRR detection, resumption/ticket checks, 0-RTT
   acceptance, insecure-renegotiation and fallback-SCSV checks.
   Full-matrix opt-in (`-deep full`). The default deep plan caps probes
@@ -187,9 +189,9 @@ Both are viable for a scanner of this shape. The decision matrix below is writte
   deep executor's shape: `attempted/ok/rejected` + findings
   `probe/result/detail`); `-mode pq -jsonl` carries the offer set
   exactly as `-mode deep` carries the deep matrix, and the `-text`
-  line rides the same counts tail as `deep=pq:<N>p/<N>ok/<N>rej`
+  line carries the same counts tail as `deep=pq:<N>p/<N>ok/<N>rej`
   (§5.7). The mode runs across the whole target set on a schedule.
-- **`selftest`:** runs the tool's own handshake engines against an
+- **`selftest` (planned):** runs the tool's own handshake engines against an
   embedded instrumented endpoint. The read: the local machine's
   TLS-stack capability matrix (what a fleet *can* reach, not only what
   servers offer). `serve` mode (the instrumented endpoint as a
@@ -209,10 +211,14 @@ Both are viable for a scanner of this shape. The decision matrix below is writte
 
 - Versions: force exact min/max; send-only-this-version probes (1.2-era).
 - Suites: offer exact suite lists (single or sets) on 1.0–1.2; 1.3 suites fixed set, reported per-acceptance.
-- Groups: `CurvePreferences` (stdlib groups incl. 4587/4588/4589); uTLS raw-extension mode for arbitrary group lists + explicit `key_share` per candidate (detects HRR precisely: server `hello_retry_request` presence is itself an observable).
+- Groups: `CurvePreferences` (stdlib groups incl. 4587/4588/4589) via
+  crypto/tls; the share-less raw first-flight offer carries the
+  non-stdlib groups (the obsolete Kyber drafts; the HRR answer names
+  the server's demanded group, and the HRR random itself is the
+  observation). uTLS raw-extension mode stays a planned mechanism.
 - Sig algs: force `signature_algorithms` and `signature_algorithms_cert` lists (incl. PQ schemes).
 - Features observed/verified: ALPN (http/1.1, h2, h3), extended master secret, session tickets, resumption via PSK (and resumption *rate* over N connections, cryptonice-parity), 0-RTT attempt + acceptance, fallback SCSV, renegotiation behaviour, compression check.
-- Fingerprints: JA3/JA4 *of the tool's own hello* (the transparency: what the tool sent), JARM of the server (optional flag), uTLS presets: Chrome/Firefox/Safari/iOS/Gotls.
+- Fingerprints: JA3/JA4 *of the tool's own hello* (the transparency: what the tool sent), JARM of the server (optional flag), uTLS presets: Chrome/Firefox/Safari/iOS/Gotls (planned).
 
 ### 5.5 Certificate analytics
 
@@ -224,30 +230,43 @@ Both are viable for a scanner of this shape. The decision matrix below is writte
 
 Classification tables live in generated code (the `internal/classify` regen tables), snapshot-sourced from IANA; drift re-generates, a hand edit never happens.
 
-- **KEX classes:** `pq_hybrid` (4585–4590, obsolete Kyber drafts labeled `pq_hybrid_draft`), `pq_pure` (MLKEM512/768/1024 pure groups), `classic` (X25519, P-256/P-384, FFDHE), `legacy` (SM2 hybrids noted, RSA kex, non-compliant groups).
+- **KEX classes (the shipped `internal/classify` taxonomy):** `pq_hybrid`
+  (4585–4589), `pq_hybrid_draft` (25497/25498 — the obsolete Kyber drafts,
+  the compatibility oracle), `hybrid_sm` (4590 — the SM-family hybrids),
+  `pq_pure` (MLKEM512/768/1024 pure groups), `classic` (X25519, P-256/P-384,
+  FFDHE), `obsolete` (the RSA-kex family, the RC4 era, non-compliant
+  classes).
 - **Auth/sig classes:** same taxonomy over `mldsa44/65/87` (0x0904–0x0906), SLH-DSA schemes, composite ML-DSA schemes, dual-cert `dual_signature_algorithms` extension detection, classic RSA/ECDSA/EdDSA.
-- **Readiness rating (the rubric, weights fixed in code + printable):**
+- **Readiness rating (the rubric, weights fixed in code + printable):** the
+  shipped rule table is `internal/classify/rubric.go` `DefaultRubric` —
+  seven rules, table order:
 
-| Signal | Points |
-|---|---|
-| PQ hybrid (or pure) KEX negotiated in *any* probed plane | 45 |
-| PQ capability observable in offers (PQ groups in the forced probe accepted, PQ sig schemes or dual-cert signalling accepted) | 25 |
-| Modern hygiene: TLS 1.3 + forward secrecy + no legacy versions/suites accepted | 15 |
-| Certificate/chain PQ signal (PQ or composite cert, PQ-ready issuer) | 15 |
+| Rule (the code name) | Points | Fires when |
+|---|---|---|
+| `negotiated_pq_hybrid` | 40 | the negotiated class reads `pq_hybrid` |
+| `negotiated_pq` | 30 | the negotiated class reads `pq` |
+| `cert_pq_sig` | 25 | the certificate analysis reports a PQ signature (it stays 0 until that analysis feeds it) |
+| `obsolete_draft_negotiated` | −15 | an obsolete-draft group negotiates (the HNDL signal) |
+| `no_pq_offer` | 0 | nothing PQ-capable was offered (informational: no points, never fatal) |
+| `weak_classical_preferred` | −5 | a classical group is accepted over an offered `pq_hybrid` |
+| `dual_cert` | 20 | a dual certificate is observed (it stays 0 until that analysis feeds it) |
 
 The rating bands (the readiness rubric, clamped 0–100): `pq-ready` ≥ 80,
 `pq-ready-hybrid` ≥ 60, `pq-partial` ≥ 40, `pq-missing` 1–39; a
 scan-error surfaces as 0 (`error` set; a zero-signal scan is an error
-state, not a grade). The standalone boolean flags ride, too: `kex_pq`,
-`auth_pq_signal`, `cert_pq`, `hndl_risk` — classic-only key exchange
-today means the recorded traffic stays decryptable by a future CRQC
-(the flag means "harvestable").
+state, not a grade). The shipped verdict block is the schema's `pq`
+object: `score`, `label`, `hndl`, `summary`. The `hndl` boolean is the
+harvest-now-decrypt-later flag: a server that accepts an obsolete-draft
+PQ group keeps a classical half that a future CRQC decrypts (the flag
+means "harvestable"). The planned boolean set — `kex_pq`,
+`auth_pq_signal`, `cert_pq` — stays a design item (planned); no build
+records them yet.
 
 ### 5.7 Output and chainability
 
 **Dialect rules (non-negotiable):** stdin→stdout all the way; one JSON object per line in `-jsonl`/`-json`; human text default is single-line-per-target like httpx; `-csv` for spreadsheets; exit codes documented; a `--silent` that means *only results*.
 
-- Grammar in: hostname, `host:port`, `ip`, `ip:port`, `scheme://host[:port]`, CIDR notation, and the explicit parsers `-from-httpx` (httpx text mode lines), `-from-naabu` (`host:port`), `-from-nuclei` (the pinned nuclei `-j` findings), and masscan stdin auto-parse. Raw pipes "just work" without a flag (first recipe below is two plain pipes).
+- Grammar in: hostname, `host:port`, `ip`, `ip:port`, `scheme://host[:port]`, CIDR notation, and the explicit parsers `-from-httpx` (httpx text mode lines), `-from-naabu` (`host:port`), `-from-nuclei` (the pinned nuclei `-j` findings). A masscan stdin auto-parse stays planned design (no masscan parser ships today). Raw pipes "just work" without a flag (first recipe below is two plain pipes).
 - JSONL record (versioned `schema: 1`), full example (captured live on
   google.com; the machine-readable published schema lives at
   `docs/schema-v1.json`, generated from the goldens
@@ -264,11 +283,11 @@ in the JSONL matches):
 |---|---|
 | `target` | `input`, `host`, `ip`, `port`, `ptr`, `sni_used` |
 | `handshake` | `negotiated` (group id), `group_name`, `group_class`, `suite`, `version`, `alpn_neg` |
-| `quic` | `attempted`, `state` (negotiated · handshaked · refused · mismatch · skipped · udp_blocked), `negotiated`, `group_name`, `group_class`, `discovered{alt_svc_h3, h3_direct}` |
+| `quic` | `attempted`, `state` (negotiated · handshaked · refused · mismatch · skipped · udp_blocked), `negotiated`, `group_name`, `group_class`, `discovered{alt_svc_h3, h3_direct}`; the optional pair `udp_blocked`, `mismatch` encodes omitempty (absent = consistent) |
 | `cert` | `sig_alg`, `sig_pq`, `key_alg`, `key_pq`, `dual` |
 | `pq` | `score` (0–100), `label` (bands: `pq-ready` ≥ 80, `pq-ready-hybrid` ≥ 60, `pq-partial` ≥ 40, `pq-missing` ≥ 1; a scan-error surfaces as 0 with `error`), `hndl` (the harvest-now-decrypt-later flag on an obsolete-draft acceptance), `summary` (the rule trail) |
 | `deep` | deep mode and the pq offer set: `mode` (standard · full · pq), `attempted`, `ok`, `rejected`, `findings[]{probe, result (accepted · rejected · refused · error), detail} — on `mode: "pq"` the findings are the forced PQ offer set's per-probe observations |
-| `error` | per-target error string (an unreachable endpoint is a record, not a process failure; the `quic`/`cert`/`pq` blocks above ride zero-populated on error records — every record class validates against `docs/schema-v1.json` as-is) |
+| `error` | per-target error string (an unreachable endpoint is a record, not a process failure; the `quic`/`cert`/`pq` blocks above carry zero-populated halves on error records — every record class validates against `docs/schema-v1.json` as-is) |
 
 The CSV form is the flat 25-column projection of the same record (the header
 order is the contract, also pinned by the goldens): `target, host, port,
@@ -277,7 +296,7 @@ quic_state, quic_group, udp_blocked, cert_sig_alg, cert_sig_pq,
 cert_key_alg, cert_key_pq, cert_dual, pq_score, pq_label, pq_hndl,
 pq_summary, error, ts`.
 
-- Flags: `-json`, `-jsonl`, `-csv`, `-text`, `-o file`, `-urls` (emit `scheme://host:port` for nuclei), `-fields` selection, `-certs-dir` (write end-entity PEMs for later tooling), `-stream` (unordered streaming, default) vs `-sorted` (buffered ordering by input for human review).
+- Flags: `-json`, `-jsonl`, `-csv`, `-text`, `-o file`, `-urls` (emit `scheme://host:port` for nuclei), `-fields` selection, `-certs-dir` (write end-entity PEMs for later tooling). Unordered streaming is the §5.7 default (stdout is results-only, streaming, unsorted), so no stream flag exists; `-sorted` (buffered, input-ordered output for human review and diff chains) is the only ordering flag.
 - Chain examples (verbatim reference implementations, Section 6).
 
 ### 5.8 Concurrency and performance architecture
@@ -315,7 +334,10 @@ flowchart LR
   P3 --> R
 ```
 
-The composition contract, as concrete commands. All commands run verbatim; `pqscan` reads upstream output as input lines and never requires a flag unless a format needs disambiguation.
+The composition contract, as concrete commands. The four implemented chains
+(subfinder, httpx text, naabu, nuclei) run verbatim; the masscan chain below
+is planned design. `pqscan` reads upstream output as input lines and never
+requires a flag unless a format needs disambiguation.
 
 - **subfinder → pqscan (direct: the names pipe through):**
 
@@ -345,7 +367,7 @@ naabu -l domains.txt -p 443,8443,465,993 -silent \
   | pqscan -from-naabu -mode fast -jsonl
 ```
 
-- **masscan/zmap (internet-scale port discovery) → pqscan (TLS/PQC pass):**
+- **masscan/zmap (internet-scale port discovery) → pqscan (TLS/PQC pass).** Planned design: no masscan parser ships today, so the command below does not run against the current binary:
 
 ```bash
 masscan -p 443 -iL cidrs.txt --rate=100000 --open-only -oX - \
@@ -417,7 +439,7 @@ flowchart TB
   A2 --> A3["1 ingest: grammar parse + dedupe"]
   A3 --> B0["2 enrich: shard filter + DNS pool (A/AAAA/PTR)"]
   B0 --> C0["3 scheduler: fair target queue + plan builder"]
-  C0 --> D0["4 TCP engine - crypto/tls + uTLS"]
+  C0 --> D0["4 TCP engine - crypto/tls + raw first-flight (uTLS planned)"]
   C0 --> D2["4 QUIC engine - quic-go"]
   D0 --> E0["5 classify + score + WAL + encoders"]
   D2 --> E0
@@ -430,24 +452,28 @@ Design rules:
 - **No stage ever blocks its producer on a slow individual item.** Each stage is a goroutine pool pulling from a bounded channel. Ingest never waits on DNS; the scheduler never waits on a handshake; the encoder never waits on a handshake (the WAL takes the writes, then the encoders drain).
 - **No unordered goroutine spread.** Concurrency is worker pools over channels with explicit budgets (Section 7.3); never one goroutine per target with unlimited fan-out.
 - **Streaming is the default.** A record emits the moment its target's plan completes; `-sorted` is the only buffered mode.
-- **Cancellation is pervasive.** Every probe carries the deadline ladder; every stage honours the context cancellation; Ctrl-C drains, the WAL stays consistent, exit code 130.
+- **Cancellation is pervasive.** Every probe carries the deadline ladder;
+  every stage honours the context cancellation. The Ctrl-C drain, the
+  consistent WAL and exit code 130 stay a planned design item (the tree
+  carries no SIGINT handler yet).
 
 ### 7.3 Budgets and fairness (the numbers that make it fast *and* safe)
 
 | Budget | Default | Rationale |
 |---|---|---|
-| Global in-flight connections | 50,000 (CPU-tuned by startup probe on the box) | `T ≈ W/L`; 50k ⇒ ~2 GB RAM with 20–40 KB/conn |
-| TCP in-flight | 40k | quic-go needs more RAM per conn |
-| QUIC in-flight | 10k | per-conn goroutines + timer wheel are heavier |
-| Deep-mode probes per target (concurrent) | 6–8 | one host ≠ 64 handshakes at once; the low depth keeps the server-side rate kicks out |
-| Per-subnet (/24) concurrent | 64 | NAT/policy devices fail closed; breakers catch the rest |
-| Global rate cap | 20k handshakes/s (`-rate` for more) | etiquette default; internet recipes use ≤ 5 conns/IP/s |
-| DNS in-flight | 256 (pooled resolver × EWMA) | PTR storms must not starve handshakes — separate budget |
-| Handshake deadline ladder | connect 2 s / handshake 4 s / probe-total 8 s (±20 % jitter) | jitter de-synchronises retries; ladder bounds the tail |
-| Retries | 1, transient-only (RST/timeout), never for protocol rejections | rejections are results, not errors |
-| Result channel | 10k entries before backpressure | WAL keeps flushes off the hot path |
+| Global in-flight connections | 1 (`-threads`, the sequential engine); the designed 50,000 CPU-tuned pool stays a planned budget | `T ≈ W/L`; 50k ⇒ ~2 GB RAM with 20–40 KB/conn |
+| TCP in-flight | 40k (planned) | quic-go needs more RAM per conn |
+| QUIC in-flight | 10k (planned) | per-conn goroutines + timer wheel are heavier |
+| Deep-mode probes per target (concurrent) | 6–8 (planned) | one host ≠ 64 handshakes at once; the low depth keeps the server-side rate kicks out |
+| Per-subnet (/24) concurrent | 64 (planned) | NAT/policy devices fail closed; breakers catch the rest |
+| Global rate cap | `-rate 0` = uncapped (the shipped default); the designed 20k/s etiquette cap stays a planned budget | internet recipes use ≤ 5 conns/IP/s |
+| DNS in-flight | the bounded pool over the system resolver: 4 workers, a 2 s budget, a 1024-entry LRU (shipped); the 256-entry EWMA pool stays planned | PTR storms must not starve handshakes — separate budget |
+| Breaker | 3 consecutive failures open; the host cools 15 s (shipped) | per-host keyed; the per-/24 and per-ASN breaker classes stay planned |
+| Handshake deadline ladder | probe total 8 s with ±20 % jitter (shipped); the connect 2 s / handshake 4 s split stays planned | the ladder bounds the tail |
+| Retries | 1, transient-only (RST/timeout) (planned) | the tree carries no retry pass; protocol rejections are results, never retried |
+| Result channel | the window-depth buffer (shipped); the designed 10k-entry backpressure queue stays planned | WAL keeps flushes off the hot path |
 
-**Adaptive concurrency (AIMD) + circuit breakers.** The global W ramps from 1k toward its cap; on an error-rate spike (the timeout/conn-fail ratio) it halves, and recovers additively on success streaks. Per-/24 and per-ASN breakers: K consecutive timeouts ⇒ the bucket cools for minutes; a cooled bucket's results carry `skipped` with a reason (never silent). The target queue is `weighted-fair`, so one pathological /24 cannot starve the run.
+**Adaptive concurrency (AIMD) + circuit breakers.** The window ramps from 1 toward its `-threads` ceiling (it grows one step per successful target, the shipped behavior); the designed 50,000-cap pool stays a planned budget. On an error-rate spike (the timeout/conn-fail ratio) it halves, and recovers additively on success streaks. Per-host breakers (the shipped keying): 3 consecutive probe failures open; the host cools 15 s. The per-/24 and per-ASN breaker classes stay planned. A cooled host's results carry `skipped` with a reason (never silent). The target queue is `weighted-fair`, so one pathological /24 cannot starve the run.
 
 **Fairness inside a target (deep mode).** The per-target plans run through a local scheduler: the probes are cheap stateless handshakes, so the depth is bounded by *plan length × per-probe latency*, never by a lock or a queue; the probe results feed the plan builder (Section 7.4), which prunes the redundant probes in-flight.
 
@@ -456,7 +482,7 @@ sequenceDiagram
   autonumber
   participant Q as Target queue (weighted fair)
   participant E as Per-target executor
-  participant S as TCP engine (crypto/tls + uTLS)
+  participant S as TCP engine (crypto/tls + raw first-flight, uTLS planned)
   participant QU as QUIC engine (quic-go)
   participant C as Classifier + WAL
   Q->>E: pull target (budgets: 50k TCP / 10k QUIC in flight)
@@ -537,7 +563,7 @@ row ↔ its implemented state, with the pinned reference-tool captures.
 - Probes: `-probe-suite`, `-probe-version`, `-probe-group`, `-probe-sigalgs` (force sets), `-client-fingerprint chrome|firefox|safari|ios|gotls`, `-jarm`
 - TLS knobs: `-sni auto|ptr-then-ip|ip-only|strict-sni`, `-ptr`, `-timeout`, `-connect-timeout`, `-retries`
 - Performance: `-threads` (engine workers), `-c` (in-flight cap), `-rate`, `-dns-threads`, `-stats`
-- Output: `-json`, `-jsonl`, `-csv`, `-urls`, `-text` (default; the format-parity surface: `deep=<plan|pq>:<N>p/<N>ok/<N>rej` — the executed deep plan's counts, the forced PQ offer set's counts riding the same tail on `-mode pq` —, `cert=<sig>/<key>` with `+pq-sig/+pq-key/+dual`, `ptr=/sni=`, `pq=<label>(<score>)` all ride the line when present so the human format carries the same detail jsonl does), `-o`, `-fields`, `-certs-dir`, `-explain` (the plain-language reading under each `-text` line), `-silent`, `-sorted` (output streams unordered by completion — the §5.7 default — so the unordered case carries no flag; `-sorted` buffers input order for review and diffs)
+- Output: `-json`, `-jsonl`, `-csv`, `-urls`, `-text` (default; the format-parity surface: `deep=<plan|pq>:<N>p/<N>ok/<N>rej` — the executed deep plan's counts, the forced PQ offer set's counts on the same tail for `-mode pq` —, `cert=<sig>/<key>` with `+pq-sig/+pq-key/+dual`, `ptr=/sni=`, `pq=<label>(<score>)` all appear on the line when present so the human format carries the same detail jsonl does), `-o`, `-fields`, `-certs-dir`, `-explain` (the plain-language reading under each `-text` line), `-silent`, `-sorted` (output streams unordered by completion — the §5.7 default — so the unordered case carries no flag; `-sorted` buffers input order for review and diffs)
 - Shells: `-completion bash|zsh` (the completion script on stdout, generated from the same surface the help renders)
 - Legacy module: `-legacy module=heartbleed,ccs,robot,sslv3` (opt-in, off by default)
 - Config: `-config pqscan.yaml` (org profiles: default ports, budgets, probes, output path); env overrides `PQSCAN_*`; `-h2c`/`-http2` never needed (ALPN is automatic).
@@ -551,7 +577,7 @@ CLI surface.
 
 ## 10. Test and verification strategy
 
-**Test-first is the merge gate ([ADR-0002](../blob/main/docs/adr/0002-watched-red-merge-gate.md)):** every behavioural change goes in as a watched RED→GREEN pair — the failing test exists and runs before the implementation, the RED output is recorded verbatim in the PR body, and CI re-proves the green suite. Rejections and observations of hostile input are results; their tests are fixtures first.
+**Test-first is the merge gate ([ADR-0002](adr/0002-watched-red-merge-gate.md)):** every behavioural change goes in as a watched RED→GREEN pair — the failing test exists and runs before the implementation, the RED output is recorded verbatim in the PR body, and CI re-proves the green suite. Rejections and observations of hostile input are results; their tests are fixtures first.
 
 ### 10.1 Correctness fixtures
 
@@ -571,8 +597,8 @@ CLI surface.
 
 ### 10.4 Ethics and rate safety (shipped, documented)
 
-- Conservative defaults (rate 20k/s, per-subnet concurrency, jitter, breaker cool-downs); the `-rate` flag raises the pace inside controlled environments.
-- README section: the legal/ethical notes for mass scanning, the opt-out contact, honest framing per the zmap/masscan practice. The scan operator owns the ethics; the tool enforces the conservative defaults by construction, never by a policy claim.
+- Conservative defaults (the shipped engine: `-rate 0` = uncapped, `-threads 1`, the 15 s breaker cooldown, the 8 s probe timeout with ±20 % jitter); the designed 20k/s rate cap and the per-subnet concurrency stay planned budgets. The `-rate` flag raises the pace inside controlled environments.
+- README section: the legal/ethical notes for mass scanning, the opt-out contact, plain framing per the zmap/masscan practice. The scan operator owns the ethics; the tool enforces the conservative defaults by construction, never by a policy claim.
 
 ## 11. Risks and mitigations
 
