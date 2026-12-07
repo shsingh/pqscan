@@ -2,28 +2,29 @@
 title: "Record schema"
 ---
 
-The output contract: one schema-1 record per target per pass, streaming
-JSONL. The field lists below are the encoders' contract — pinned by the
-goldens in the test tree, drift-checked against the published
-[machine-readable schema](https://github.com/shsingh/pqscan/blob/main/docs/schema-v1.json)
-in CI. Full prose context:
-[the spec §5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-dialect-and-machine-format).
+The output contract: one schema-1 record per target per pass, JSONL out.
+The run encodes at completion, records in composed input order. The field lists below are the encoders' contract. The goldens in the
+test tree pin the byte shape. CI drift-checks the lists against the
+published [machine-readable schema](https://github.com/shsingh/pqscan/blob/main/docs/schema-v1.json).
+Full prose context:
+[the machine-format section](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-dialect-and-machine-format).
 
 ## Block order
 
-``` {mermaid}
+```{mermaid}
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui","fontSize":"14px","primaryColor":"white","primaryTextColor":"rgb(39,128,227)","primaryBorderColor":"rgb(17,17,17)","lineColor":"rgb(52,58,64)"},"flowchart":{"curve":"basis","nodeSpacing":50,"rankSpacing":70,"edgeLabelBackground":"white","htmlLabels":true}}}%%
 flowchart LR
   T[target] --> H[handshake] --> Q[quic] --> C[cert] --> P[pq] --> D["deep (deep mode)"] --> E[error]
 ```
 
 | Block | Fields |
 |---|---|
-| `target` | `input`, `host`, `ip`, `port`, `ptr`, `sni_used` |
-| `handshake` | `negotiated` (group id), `group_name`, `group_class`, `suite`, `version`, `alpn_neg` |
-| `quic` | `attempted`, `state` (negotiated · handshaked · refused · mismatch · skipped · udp_blocked), `negotiated`, `group_name`, `group_class`, `discovered{alt_svc_h3, h3_direct}` |
-| `cert` | `sig_alg`, `sig_pq`, `key_alg`, `key_pq`, `dual` |
-| `pq` | `score` (0–100), `label` (`pq-ready` ≥ 80, `pq-ready-hybrid` ≥ 60, `pq-partial` ≥ 40, `pq-missing` ≥ 1), `hndl`, `summary` |
-| `deep` | deep mode only: `mode`, `attempted`, `ok`, `rejected`, `findings[]{probe, result, detail}` |
+| `target` | input, host, ip, port, ptr, sni_used |
+| `handshake` | negotiated (group id), group_name, group_class, suite, version, alpn_neg |
+| `quic` | attempted, state (negotiated · handshaked · refused · mismatch · skipped · udp_blocked), negotiated, group_name, group_class, discovered{alt_svc_h3, h3_direct} |
+| `cert` | sig_alg, sig_pq, key_alg, key_pq, dual |
+| `pq` | score (0–100), label (pq-ready ≥ 80, pq-ready-hybrid ≥ 60, pq-partial ≥ 40, pq-missing ≥ 1), hndl, summary |
+| `deep` | deep mode only: mode, attempted, ok, rejected, findings[] {probe, result, detail} |
 | `error` | the per-target error string |
 
 ## The fast record (captured on google.com)
@@ -56,12 +57,12 @@ target,host,port,ptr,sni,negotiated,group_name,group_class,suite,version,alpn,qu
 Consumption recipes (jq views, the estate calendar, the adapters) live on
 the Recipes page; the human-readable man-format flag reference is USAGE.
 
-## How it stays honest
+## Contract checks
 
 - The **goldens** (`tests/goldens/record.*`) pin the byte-shape; a contract
   change = a visible golden diff in review.
 - The **schema-sync check** regenerates
-  [`docs/schema-v1.json`](https://github.com/shsingh/pqscan/blob/main/docs/schema-v1.json)
-  from the goldens and requires byte equality — the published schema cannot
-  drift from what the binary emits.
-- The **usage-drift gate** keeps USAGE.md honest against the flags.
+  [the published schema](https://github.com/shsingh/pqscan/blob/main/docs/schema-v1.json)
+  from the goldens. The check requires byte equality. The published schema
+  cannot drift from what the binary emits.
+- The **usage-drift gate** checks the flag reference against the live flag set.
