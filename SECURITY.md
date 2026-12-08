@@ -15,38 +15,42 @@ Honour responsible disclosure until an advisory is published.
 
 ## Scope and authorised use
 
-pqscan is an active network scanner. It is for authorised security work only:
-engagements with written authorisation, research on systems the operator owns
-or is entitled to test, and defender-side configuration audits of one's own
-estate. The scanning etiquette defaults are part of this contract (see the
-next section); deliberately circumventing them to attack systems you are not
-authorised to test is not a vulnerability in pqscan, and pqscan defects that
-let that happen *are*.
+pqscan is an active network scanner. It serves authorised security work
+only. Authorised work means engagements with written authorisation and
+research on systems you own or are entitled to test. Defender-side audits
+of your own estate count. The scanning etiquette defaults are part of this
+contract (see the next section). Deliberately circumventing them to attack
+systems you are not authorised to test is not a vulnerability in pqscan.
+A pqscan defect that enables that attack *is*.
 
 High-value vulnerability classes here:
 
-- **Etiquette-default regression** — the published safety posture
-  (`-rate` default 0 = uncapped pace, `-threads 1` sequential window, the
-  per-host breaker: 3 failures then a 15 s cooldown, the 8 s per-probe
-  timeout) silently loosened by a code path, config interpretation, or
-  default change. Such a change is a security bug, not a preference.
-- **Classifier integrity** — verdicts, scores or flags (including
-  `pq_hybrid`/`pq_pure` classification and the HNDL flag) that misstate a
-  handshake observation; drift between IANA-derived tables and the engines
-  that consume them.
-- **Injection via hostile input** — malicious or malformed handshake data,
-  certificates (including crafted SANs and OIDs), or target lists causing
-  memory unsafety, unbounded buffering, or incorrect parsing.
-- **Credential exposure** — anything that writes session keys, resumption
+- **Etiquette-default regression.** The published safety posture:
+
+  - `-rate` 0 (the uncapped default pace).
+  - `-threads 1` (the sequential window).
+  - the per-host breaker: 3 failures, then a 15 s cooldown.
+  - the 8 s per-probe timeout.
+
+  A change that silently loosens it is a security bug, not a preference.
+- **Classifier integrity.** Verdicts, scores or flags that misstate a
+  handshake observation — including the `pq_hybrid`/`pq_pure`
+  classification and the HNDL flag. Drift between the IANA-derived
+  tables and the engines that consume them counts.
+- **Injection via hostile input.** Hostile input comes as handshake
+  data, certificates or target lists. The risks: memory unsafety,
+  unbounded buffering and wrong parsing. The certificate family
+  includes crafted SANs and OIDs.
+- **Credential exposure.** Anything that writes session keys, resumption
   material or certificates outside the explicitly requested output paths.
-- **Input-grammar bypass** — targets escaping dedupe, sharding, or
-  blacklists in a way that breaks the rate/skip guarantees.
+- **Input-grammar bypass.** Targets that escape dedupe, sharding or
+  blacklists and break the rate and skip guarantees.
 
 ## Deployment boundary
 
 Scan only systems you own or are authorised to test. Australian users: the
-Cyber Security Act 2024 (Cth) and Criminal Code Act 1995 (Cth) Div 474 apply;
-other jurisdictions have their own equivalents.
+Cyber Security Act 2024 (Cth) and Criminal Code Act 1995 (Cth) Div 474 apply.
+Other jurisdictions carry their own equivalents.
 
 ## Secret hygiene
 
@@ -64,9 +68,9 @@ other jurisdictions have their own equivalents.
 - Registry-derived tables carry a snapshot date, provenance and regeneration
   command; engines must never hardcode codepoints.
 
-**Known boundary, stated plainly:** the project is at the `2026.01`
-general-availability cut (2026-10-22); CI gates prove spec conformance on
-fixtures, not production readiness.
+The project is at the `2026.01` general-availability cut (2026-10-22).
+The CI gates prove spec conformance on fixtures. They do not prove
+production readiness.
 
 Open a [general issue](https://github.com/shsingh/pqscan/issues/new) for
 non-sensitive questions; security reports follow the channels above.
@@ -75,11 +79,11 @@ non-sensitive questions; security reports follow the channels above.
 
 **Post-quantum certificate — preferred** (RFC 9980 v6: ML-DSA-65+Ed25519 signing · ML-KEM-768+X25519 encryption subkey).
 
-- Fingerprint: `4782E4E6B734FCA0D5DA7EB134089DA2AA306113C755E8290C626905BA1E153E`
-- Fetch, verify, then encrypt (the fingerprint comparison after download is
-  mandatory: keyserver lookups by email are not authenticated, and
-  keys.openpgp.org cannot serve v6 certificates by fingerprint URL at
-  all — its by-fingerprint endpoint accepts 40-hex v4 fingerprints only):
+- Fingerprint: `4782E4E6B734FCA0D5DA7EB134089DA2AA306113C755E8290C626905BA1E153E`.
+- Fetch, verify, then encrypt. The download-side fingerprint comparison
+  is mandatory. Keyserver lookups by email are not authenticated.
+  keys.openpgp.org cannot serve v6 certificates by fingerprint URL: its
+  by-fingerprint endpoint accepts 40-hex v4 fingerprints only:
 
   ```
   curl -fsSL https://keys.openpgp.org/vks/v1/by-email/shain.singh@owasp.org -o shain-singh-pq.asc
@@ -95,7 +99,7 @@ non-sensitive questions; security reports follow the channels above.
 
 **Classical fallback** (RSA-4096, verifiable by GnuPG and all current OpenPGP tooling).
 
-- Fingerprint: `9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712`
+- Fingerprint: `9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712`.
 - Fetch: <https://keys.openpgp.org/vks/v1/by-fingerprint/9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712>
 
 Both keys belong to the same maintainer; the classical key stays active while v6 support rolls out.

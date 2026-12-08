@@ -1,8 +1,8 @@
 # Contributing
 
 The project welcomes contributions. This document gives the working
-agreement. It covers: how the project proposes, reviews and merges
-changes; what the continuous-integration gates enforce.
+agreement: how the project proposes, reviews and merges changes, and
+what the continuous-integration gates enforce.
 
 ## Ground rules
 
@@ -15,11 +15,11 @@ changes; what the continuous-integration gates enforce.
    `type(scope): subject`.
    - Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`,
      `chore`, `perf`, `revert`.
-   - `scope` is a component: `probe` (probe plans, deadline ladder),
-     `quic` (QUIC plane), `classify` (registry tables, taxonomy, scoring),
-     `resolver` (DNS/PTR), `target` (grammar, dedupe, shard), `out`
-     (encoders, WAL), `legacy` (optional legacy module), `cli`, `docs`,
-     `ci`, `release`.
+   - `scope` names one component. The components: `probe` (probe plans,
+     deadline ladder), `quic` (QUIC plane), `classify` (registry tables,
+     taxonomy, scoring) and `resolver` (DNS/PTR). The rest: `target`
+     (grammar, dedupe, shard), `out` (encoders, WAL), `legacy`
+     (optional legacy module), `cli`, `docs`, `ci`, `release`.
    - Subject: imperative, lowercase, no trailing period. Body (optional):
      what changed and why; wrap at 72 columns.
    - PR titles follow the same form; roadmap slices carry the task id in
@@ -51,13 +51,14 @@ carries the full posture):
   [`SECURITY.md`](SECURITY.md) — never open a public issue for an
   unreported vulnerability.
 - **Etiquette defaults** (rate caps, per-subnet concurrency, breaker
-  thresholds, deadline ladder) are the published safety posture: a change
-  that loosens them implicitly is rejected in review and needs its own ADR.
-- **Registry integrity:** IANA-derived files regenerate from the registry;
-  hand edits never happen; a review rejects inline codepoints in engines
-  or prose.
+  thresholds, the deadline ladder) are the published safety posture. A
+  change that loosens them implicitly is rejected in review and needs
+  its own ADR.
+- **Registry integrity:** IANA-derived files regenerate from the
+  registry. Hand edits never happen. A review rejects inline codepoints
+  in engines or prose.
 - **Output schema:** field removals or semantic changes break the
-  contract — the change needs a schema bump and a migration note.
+  contract. The change then needs a schema bump and a migration note.
 
 ## The acceptance suite
 
@@ -96,23 +97,23 @@ arrived first).
 ## Reporting bugs
 
 Open a [GitHub issue](https://github.com/shsingh/pqscan/issues/new). The
-report carries: the version or commit, the mode and the probe surface
-hit, the host OS, the relevant output excerpt. Security issues never go
-here — [`SECURITY.md`](SECURITY.md) instead.
+report carries the version or commit, the mode and the probe surface
+hit. It names the host OS and carries the relevant output excerpt.
+Security issues never go here — [`SECURITY.md`](SECURITY.md) instead.
 
 ### The matrix-cell duty: fix a bug, add the cell
 
-Every bug fix and every feature that touches a flag combination adds the
-reproducing combination as a new matrix cell in the same PR. The cell
-takes one shape: an array case, a battery vector class, a refusal row, or
-a chain cell. The row goes in
+A bug fix or a feature that touches a flag combination adds the
+reproducing combination as a new matrix cell. The cell rides the same
+PR. It takes one shape: an array case, a battery vector class, a
+refusal row, or a chain cell. The row goes in
 [tests/matrix/LEDGER.md](tests/matrix/LEDGER.md) (origin, the landing
-date, the invariant it pins); the checkbox goes in
+date, the invariant it pins). The checkbox goes in
 [issue #150](https://github.com/shsingh/pqscan/issues/150)'s body
 registry. An unverified checkbox is the standing drift signal; the next
 build clears it. Bug reports name the cell through the required Matrix cell field of the
-bug report template; `new` there means the fixer derives the row and adds
-the cell.
+bug report template. The value `new` means the fixer derives the row and
+adds the cell.
 
 ## Licence
 
@@ -138,8 +139,8 @@ acceptance criterion then acts as the test: record the
 expected-versus-observed run before the change; re-run after.
 
 **Harness before capability.** The check that gates a behaviour goes in
-the same PR as the behaviour; nothing merges ahead of the check that
-catches its regression, and a new gate's negative case gets its proof in
+the same PR as the behaviour. Nothing merges ahead of the check that
+catches its regression. A new gate's negative case gets its proof in
 CI, not in prose.
 
 Exceptions need the maintainer's explicit go-ahead in the issue before
