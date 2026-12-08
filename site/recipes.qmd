@@ -772,7 +772,7 @@ obsolete draft group accepts the handshake. Material intercepted
 against such a handshake decrypts when the draft breaks. Escalate on
 `hndl`. Treat the sub-60 bands as the worklist. The rubric reads the
 negotiated-plane facts today. The certificate signature analytics sit in
-the `cert` block. The deep findings feed the same `pq.score` field.
+the `cert` block. The deep findings do not yet change `pq.score`.
 
 ### The rating in words: -explain
 
