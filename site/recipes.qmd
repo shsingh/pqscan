@@ -4,10 +4,10 @@ title: Recipes
 
 # Recipes — tool import and chain examples
 
-The recipes follow the cookbook grammar. *Problem* names the operational
-need. *Solution* is the exact command to run. *Discussion* explains the
-mechanics behind it. Every `Solution` in this page ran. Its `Observation`
-carries the captured output of that run. Nothing here is aspirational.
+Each recipe uses the cookbook grammar. *Problem* names the operational
+need. *Solution* gives the exact command to run. *Discussion* explains the
+mechanics behind it. Every `Solution` on this page ran, and its
+`Observation` carries the captured output of that run.
 `pqscan` reads upstream output as input lines. It needs no extra flag
 unless the format needs disambiguation.
 
@@ -54,9 +54,9 @@ subfinder -d shain.io -silent \
   | pqscan -jsonl -o assets.jsonl
 ```
 
-**Observation.** One schema-1 record per endpoint. This run's chain read
-the shain.io zone and found 4 alive endpoints. The first record keeps the
-tools' stamps at capture time: subfinder v2.16.0 → httpx v1.12.0:
+**Observation.** One schema-1 record per endpoint. This run read the
+shain.io zone and found 4 alive endpoints. The first record keeps the
+tool versions captured with it: subfinder v2.16.0 → httpx v1.12.0:
 
 ```json
 {"schema":1,"mode":"fast","target":{"input":"oi.shain.io","host":"oi.shain.io","ip":"","port":443,"ptr":"","sni_used":""},"handshake":{"negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":false,"state":"skipped: no alt-svc h3 hint","negotiated":0,"group_name":"","group_class":"","discovered":{"alt_svc_h3":false,"h3_direct":false}},"cert":{"sig_alg":"sha256WithRSAEncryption","sig_pq":false,"key_alg":"RSA","key_pq":false,"dual":false},"pq":{"score":40,"label":"pq-partial","hndl":false,"summary":"negotiated_pq_hybrid(+40)"},"error":""}
@@ -64,14 +64,14 @@ tools' stamps at capture time: subfinder v2.16.0 → httpx v1.12.0:
 
 **Discussion.** subfinder streams bare domains. httpx resolves the domains
 and probes them. It answers `scheme://host` lines. The input grammar strips
-those lines to host specs natively. The chain needs no flag and no adapter.
-The probe is browser-grade. The ClientHello offers the stdlib default
-group preference order (MLKEM hybrid first). It offers ALPN `h2,http/1.1`.
-It records what the server SELECTED. Negotiation is the assertion. No
-configuration parsing. Each upstream tool keeps its own job. Nothing in the
-chain re-implements another tool's job. The text chain needs only the
-tools. A httpx `-csv` render refuses at import — the documented boundary.
-The text dialect is the whole import contract.
+those lines to host specs natively, so the chain needs no flag and no
+adapter. The probe is browser-grade. The ClientHello offers the stdlib
+default group preference order (MLKEM hybrid first) and ALPN `h2,http/1.1`.
+It records what the server SELECTED. Negotiation is the assertion. The
+chain parses no configuration. Each upstream tool keeps its own job;
+nothing re-implements another tool's job. A httpx `-csv` render refuses
+at import — that is the documented boundary. The pinned text commands are
+the whole import contract.
 
 ### Port truth first
 
@@ -105,8 +105,8 @@ scheme-URI lines (`https://host:port`, plus an optional URL path suffix).
 naabu answers `host:port` lines. It also renders a host line followed by
 its bare-port block. `nuclei -j` streams findings JSONL (one JSON finding
 per line; its `matched-at` field carries the probed host). The render may
-already sit on disk. The operator reads that file without a cleanup pass:
-the adapters accept the render the way any target file is accepted.
+already sit on disk. The adapters accept that file as it stands; no
+cleanup pass comes first.
 
 **Solution.**
 
@@ -121,10 +121,10 @@ nuclei -l hosts.txt -silent -j > nuclei.jsonl   # the pinned capture (nuclei v3.
 pqscan -from-nuclei nuclei.jsonl -jsonl
 ```
 
-**Observation.** The imports ran with the real tools. Each import read its
-pinned capture of that exact command. The upstream renders stay verbatim.
-The records come from the pqscan legs. The httpx render's scheme/URI lines
-strip to host:port specs:
+**Observation.** The imports ran with the real tools, and each import read
+its pinned capture of that exact command. The upstream renders stay
+verbatim; the records come from the pqscan legs. The httpx render's
+scheme/URI lines strip to host:port specs:
 
 ```json
 {"schema":1,"mode":"fast","target":{"input":"example.org","host":"example.org","ip":"","port":443,"ptr":"","sni_used":""},"handshake":{"negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":true,"state":"negotiated","negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","discovered":{"alt_svc_h3":true,"h3_direct":true}},"cert":{"sig_alg":"ecdsa-with-SHA256","sig_pq":false,"key_alg":"ECDSA","key_pq":false,"dual":false},"pq":{"score":40,"label":"pq-partial","hndl":false,"summary":"negotiated_pq_hybrid(+40)"},"error":""}
@@ -138,37 +138,36 @@ They dedupe to one record per socket:
 {"schema":1,"mode":"fast","target":{"input":"example.com:8443","host":"example.com","ip":"","port":8443,"ptr":"","sni_used":""},"handshake":{"negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":false,"state":"skipped: no alt-svc h3 hint","negotiated":0,"group_name":"","group_class":"","discovered":{"alt_svc_h3":false,"h3_direct":false}},"cert":{"sig_alg":"ecdsa-with-SHA256","sig_pq":false,"key_alg":"ECDSA","key_pq":false,"dual":false},"pq":{"score":40,"label":"pq-partial","hndl":false,"summary":"negotiated_pq_hybrid(+40)"},"error":""}
 ```
 
-the import: the pinned capture (nuclei v3.11.1, `hosts.txt =
-scanme.sh`, the default template set) answers 28 findings on stdout. The
-import reads the file. The one dedupe step collapses the repeated sockets
-to two records — the ssh port's record (a real error record:
-the TCP plane reached an ssh service) and the https port's record:
+The import reads the pinned capture's file. The capture (nuclei v3.11.1,
+`hosts.txt = scanme.sh`, the default template set) answers 28 findings on
+stdout. Dedupe collapses the repeated sockets to two records. One is the ssh
+port's error record: the TCP plane reached an ssh service. The other is
+the https port's record:
 
 ```json
 {"schema":1,"mode":"fast","target":{"input":"scanme.sh:22","host":"scanme.sh","ip":"","port":22,"ptr":"","sni_used":""},"handshake":{"negotiated":0,"group_name":"","group_class":"","suite":"","version":"","alpn_neg":""},"quic":{"attempted":false,"state":"","negotiated":0,"group_name":"","group_class":"","discovered":{"alt_svc_h3":false,"h3_direct":false}},"cert":{"sig_alg":"","sig_pq":false,"key_alg":"","key_pq":false,"dual":false},"pq":{"score":0,"label":"","hndl":false,"summary":""},"error":"tls: first record does not look like a TLS handshake"}
 {"schema":1,"mode":"fast","target":{"input":"scanme.sh:443","host":"scanme.sh","ip":"","port":443,"ptr":"","sni_used":""},"handshake":{"negotiated":29,"group_name":"x25519","group_class":"classic","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":false,"state":"skipped: no alt-svc h3 hint","negotiated":0,"group_name":"","group_class":"","discovered":{"alt_svc_h3":false,"h3_direct":false}},"cert":{"sig_alg":"ecdsa-with-SHA256","sig_pq":false,"key_alg":"ECDSA","key_pq":false,"dual":false},"pq":{"score":0,"label":"scan-error","hndl":false,"summary":"weak_classical_preferred(-5)"},"error":""}
 ```
 
-**Discussion.** The adapters feed the SAME composition the
-`-u`/`-l`/`--` parse path uses. The target-input grammar strips the dialect
-decoration. Every line goes through the one grammar. One dedupe step
-serves every input source in flag order. The key is host:port; first
-occurrence wins. A bad line refuses the run named by its flag (exit 64).
-The run never scans a truncated list. The httpx `-csv` direction is out
-of contract by decision. The pinned text command is the whole httpx
-import. The block rendering of a naabu multi-port run parses through
-`-from-naabu` exactly as the host:port lines do. The block is a host line
-followed by bare-decimal port lines (the adapter's unit fixtures pin it).
-The `-from-*` adapters read files. The findings arrive on stdout of the
-pinned `nuclei -j` capture. The recipe writes them to the file the
-import reads. A `-from-nuclei -` value reads as a file name
-(`open -: no such file or directory`, exit 64). `nuclei ... -j` writes
-JSONL to stdout. `> findings.jsonl` puts it on disk.
+**Discussion.** The adapters feed the same composition the
+`-u`/`-l`/`--` parse path uses. The target-input grammar strips the
+dialect decoration, and every line goes through the one grammar. One
+dedupe step serves every input source in flag order. The key is
+host:port; the first occurrence wins. A bad line refuses the run named by
+its flag (exit 64), so the run never scans a truncated list. The httpx
+`-csv` direction is out of contract by decision; the pinned text command
+is the whole httpx import. A naabu multi-port run renders a host line and
+a bare-decimal port block; the adapter's unit fixtures pin that shape.
+`-from-naabu` parses the block exactly as the host:port lines. The
+`-from-*` adapters read files. The pinned `nuclei -j` capture prints the
+findings to stdout, and `> findings.jsonl` puts them on disk. A
+`-from-nuclei -` value reads as a file name (`open -: no such file or
+directory`, exit 64).
 
 ### Internet scale — one box of a four-box pass
 
 **Problem.** A /16-class target list needs a TLS sweep in one pass. The
-run must stay off a 16-hour serial tail. One box's failure must not orphan
+run must stay off a 16-hour serial tail. One failed box must not lose
 the run's output.
 
 **Solution.**
@@ -185,15 +184,15 @@ schema-1 record stream leaves the other side.
 **Discussion.** The two tools compose because their contracts are
 narrow. masscan's `-oX -` and `--open-only` keep the pipe to the sockets
 that accept. pqscan adds the negotiated group, suite, ALPN, QUIC and
-certificate blocks per host. The shard split is the flag's job now:
-`-shard i/n` filters the composed targets to one box's slice. The rule:
+certificate blocks per host. The `-shard i/n` flag does the shard split:
+it filters the composed targets to one box's slice. The placement rule is
 `fnv1a64(host:port) % n == i-1`. The shards stay disjoint and complete
 at a fixed total. The four boxes run the same list. Each box runs its own
 `-shard 1/4 … 4/4`. The union of the four record streams is the run. The
 stderr note carries the slice's count (`shard 1/4: N of M targets`).
 Each box bounds its own handshake budget with `-rate`/`-threads`. A
-re-run replays the WAL. It does not re-dial the surviving targets. Live
-partition proof on a 9-target list; both slice notes:
+re-run replays the WAL; it does not re-dial the surviving targets. The
+live partition proof below runs both slice notes on a 9-target list:
 
 ```text
 pqscan: shard 1/2: 4 of 9 targets
@@ -237,10 +236,14 @@ pqscan: URL path "/api" in target spec "https://example.org:443/api": a URL path
 pqscan: -cidr target "198.51.100.0/24": cidr expansion is not supported
 ```
 
-**Discussion.** The grammar takes these forms. Bare hosts (443 default).
-`host:port`. IPv4/IPv6 literals (bracketed v6 with port).
-`scheme://host[:port]` (the scheme strips on every spec line). `i/n`
-shard specs. The stdin forms below.
+**Discussion.** The grammar takes these forms:
+
+- bare hosts (port 443 default).
+- `host:port`.
+- IPv4/IPv6 literals (bracketed v6 with port).
+- `scheme://host[:port]`; the scheme strips on every spec line.
+- `i/n` shard specs.
+- the stdin forms below.
 The pipe is the implicit default input (no marker needed). `-l -` is the
 explicit stdin-file alias. `--` composes beside `-u`/`-l`. Every flag
 also parses under two dashes (`--mode` is `-mode`). The completions offer
@@ -266,8 +269,8 @@ out without the full matrix's cost on every asset.
 pqscan -u google.com -mode deep -jsonl
 ```
 
-**Observation.** The record gains a `deep` block. This run's counts and
-a finding excerpt (the 24th finding is the HRR row):
+**Observation.** The record gains a `deep` block. The excerpt below shows
+this run's counts and finding rows (the 24th finding is the HRR row):
 
 ```text
 mode=standard attempted=24 ok=3 rejected=9
@@ -284,39 +287,39 @@ sigalg/mldsa65 refused    not-offerable: the raw ClientHello path pins its signa
 hrr/x25519-shareless  accepted   hrr: the server requested group x25519 (29)
 ```
 
-with the text line carrying the counts tail `deep=standard:24p/3ok/9rej`.
-The remaining 12 of the 24 findings are the `refused` rows: three
+The text line carries the counts tail `deep=standard:24p/3ok/9rej`.
+The remaining 12 of the 24 findings are `refused` rows. They cover three
 classical groups the stdlib cannot offer, three QUIC rungs, three
-ML-DSA sigalgs, three resumption vectors. Each row is its own finding.
+ML-DSA sigalgs and three resumption vectors. Each row is its own finding.
 
-**Discussion.** The profile handshake runs first. Its facts prune the
-plan. The plan never re-probes the negotiated group. It never re-probes
-the negotiated (suite, version) pair. It never re-probes the negotiated
-version. It never re-probes the certificate probe. It never re-probes
-the QUIC rung the profile already answered. The plan then cuts to the ≤24 budget
+**Discussion.** The profile handshake runs first, and its facts prune
+the plan. The plan never re-probes the profile's answers. That covers
+the negotiated group, the (suite, version) pair, the certificate probe
+and the answered QUIC rung. The plan then cuts to the ≤24 budget
 through the documented prune classes. The classes run in order. Adjacent
 suites first. Then suites on the observed version. Then the remaining
 suites. Then the foreign-version probes. Then the classic signature
-algorithms. The prune classes never touch: the forced-group offer set. The ML-DSA
-sigalgs. The cert probe. The 0-RTT probe. The HRR probe. On a
+algorithms. The prune classes never touch the forced-group offer set, the ML-DSA
+sigalgs or the cert probe. The 0-RTT probe and the HRR probe also
+escape pruning. On a
 modern host (the live reference above) the plan keeps exactly the
-structural offer sets: the group offer set, the QUIC offer set, the
-sigalg offer set, resumption, HRR. The legacy suite and version hunt
+structural offer sets. They are the group, QUIC and sigalg offer
+sets, resumption and HRR. The legacy suite and version hunt
 lives in `-deep full`. Per-kind dispatch: a group probe offers ONE named
 group. The offer is a real share where the toolchain holds one. Where
-the toolchain holds none, the probe sends a share-less raw offer (the
-obsolete-Kyber oracle). `refused` rows are locally not-offerable probes.
+the toolchain holds none, the probe sends a share-less raw offer — the
+obsolete-Kyber oracle. `refused` rows are locally not-offerable probes.
 The raw ClientHello path pins its signature_algorithms list. The
-resumption plane is not instrumented yet. The finding's detail says
+resumption plane is not instrumented yet; the finding's detail says
 exactly that. A `refused` row is a capability boundary. It is not a
-server answer. The HRR probe extracts the group the server DEMANDED
-when the client withheld a share. The v2 rung offers the RFC 9369
-transport version alone. A version-negotiation miss maps the server's
-answer to a rejected row, verbatim. A v2 negotiation maps the accepted
+server answer. The HRR probe extracts the group the server DEMANDS when
+the client withholds a share. The v2 rung offers the RFC 9369
+transport version alone. A version-negotiation miss reads the server's
+answer verbatim into a rejected row. A v2 negotiation reads the accepted
 row with the quic-v2 tail. The h3-exchange rung reads the server's
 SETTINGS frame after the v1 handshake and runs one HTTP/3 GET. A
-completed exchange maps the accepted row with the status. A negotiated
-handshake that completes no exchange maps its own rejected row.
+completed exchange reads the accepted row with the status. A
+negotiated handshake that completes no exchange reads its own rejected row.
 
 ### Deep full — the complete offer-one matrix
 
@@ -355,10 +358,12 @@ quic/v2            rejected   no compatible QUIC version found (we support [v2],
 quic/h3-exchange   accepted   h3 exchange completed: status 301 (GET /, alpn h3, quic-v1)
 ```
 
-**Discussion.** 82 probes run. Observed facts prune none: 4 versions,
-11 registry groups (4585–4590 plus the classical set), 47 suite×version
-pairs, 7 signature algorithms (incl. the ML-DSA codepoints), 1
-certificate, 3 resumption vectors, 1 HRR, plus the 8 QUIC-plane rungs.
+**Discussion.** 82 probes run. Nothing prunes: full keeps every observed
+fact. The census: 4 versions, 11 registry groups (4585–4590 plus the
+classical set), and 47 suite×version pairs. It adds 7 signature
+algorithms, 1 certificate, 3 resumption vectors and 1 HRR. The 8
+QUIC-plane rungs complete the census. The ML-DSA codepoints sit in the
+sigalg count.
 The 8 QUIC rungs carry: the 6 group rungs, the RFC 9369
 transport-version rung, the functional HTTP/3 rung.
 The list auto-tracks `crypto/tls`. A Go upgrade that gains a suite
@@ -380,8 +385,8 @@ pqscan -u google.com -mode pq -jsonl
 
 **Observation.** (live) The record's handshake block carries the offer
 set's first ACCEPTED hybrid. The offer set lands as a deep-mode-shaped
-block: `mode:"pq"` with the counts `8 attempted / 1 ok / 7 rejected`
-and one finding per rung. The `-text` line carries the same counts as the
+block: `mode:"pq"` with one finding per rung. The counts read
+`8 attempted / 1 ok / 7 rejected`. The `-text` line carries the same counts as the
 tail `deep=pq:8p/1ok/7rej`:
 
 ```text
@@ -392,7 +397,7 @@ group/25498  rejected    alert 40
 ```
 
 under `-explain` the reading names the accepted rung and the refusals
-in operator words:
+in plain sentences:
 
 ```text
   - deep: the forced PQ offer set sent 8 offers: 1 accepted, 7 refused with the server's reasons, 0 not-offerable; accepted: group/4588; each forced PQ-only group refused unless the server supports that group — the per-probe detail lives in the jsonl findings.
@@ -405,7 +410,7 @@ harvest-now-decrypt-later flag. Material intercepted against a
 draft-group handshake decrypts when the draft breaks. The rest of the
 suite may look modern. The obsolete-Kyber oracle is the share-less offer
 of 25497. The HRR answers by demanding the draft. That finding feeds the
-compat decisions. Schedule this mode FIRST on any asset whose
+compatibility decisions. Schedule this mode FIRST on any asset whose
 `pq.label` reads below `pq-ready-hybrid`.
 
 ## The cipher questions
@@ -441,7 +446,7 @@ individually forceable. TLS 1.3's ciphers use one fixed set.
 reason in the detail. The 1.3 SET acceptance still shows in the record's
 `handshake.suite`. The profile handshake sets that field. The
 `-probe-suite` override (planned) offers suites not in the registry
-list. Until it lands, the matrix covers the stdlib lists. Those lists
+list. The matrix meanwhile covers the stdlib lists. Those lists
 auto-track per Go release.
 
 ### Which TLS versions does the server still accept?
@@ -467,10 +472,10 @@ version/1.3    accepted: negotiated TLS_AES_128_GCM_SHA256, tls-1.3
 
 **Discussion.** The version hunt runs in the `full` matrix. When the
 budget gets tight, the standard plan's prune classes drop the
-foreign-version probes. (The live reference's standard run planned none:
-the offer sets already filled the 24-probe budget.) Pair the version
+foreign-version probes. (The live reference's standard run planned none. The offer sets
+already filled the 24-probe budget.)) Pair the version
 rows with the suite rows. The 1.0/1.1 answers negotiated an
-ECDSA-keyed CBC suite. A legacy-only answer. The fast plane never shows
+ECDSA-keyed CBC suite — a legacy-only answer. The fast plane never shows
 it: the browser-grade handshake always lands 1.3. The deep modes exist
 for this reason. The fast record reads "modern and hybrid". The deep
 findings add "and still answering on a decade-old CBC stack".
@@ -545,8 +550,8 @@ probe rows state the boundary per finding. They never vanish. The
 
 ### Logging a fault: -debug and the live stream
 
-**Problem.** A run can misbehave. The operator then needs the full
-decision trail: human-readable and live.
+**Problem.** A run can misbehave. The run then needs its full decision
+trail: human-readable and live.
 
 **Solution.**
 
@@ -576,12 +581,12 @@ events (5):
 summary: 5 events (1 errors, 0 warnings)
 ```
 
-**Discussion.** Every decision point emits an event: plan steps, QUIC
-handshakes, refusal classifications, timeouts, rate and breaker
-decisions, WAL writes, emissions. The `[level][domain]` prefix is the
+**Discussion.** Every decision point emits an event. The events cover
+plan steps, QUIC handshakes, refusal classifications, timeouts, rate
+and breaker decisions, WAL writes and emissions. The `[level][domain]` prefix is the
 taxonomy: `[error][tls]` vs `[warn][quic]` vs `[info][engine]`. The
 trailer block restates the run's shape (flags, window, totals). A
-pasted stderr then reads self-describing.
+pasted stderr then explains itself.
 
 ### Attaching the machine-readable fault: -debug-out
 
@@ -611,13 +616,12 @@ info[output] emit hostile.internal
 ```
 
 **Discussion.** `-debug-out` writes the full event log as JSONL beside
-the run. The log is independent of `-debug`'s stderr stream. Arm one
-writer. Arm both at once. The event objects carry level, domain, op,
-target, error and timing. The live view renders the same stream.
-BUG REPORTS AND SCAN-TOUCHING FEATURE REQUESTS attach
-`-debug -debug-out diag.json` output. The issue templates demand that
-attachment. The event log is the only reproduction that shows the
-tool's decisions.
+the run. The log is independent of the `-debug` stderr stream. Arm one
+writer or both. The event objects carry level, domain, op,
+target, error and timing. The live view renders the same stream. Attach
+`-debug -debug-out diag.json` output to every bug report and
+scan-touching feature request. The issue templates ask for that
+attachment. Only the event log shows the tool's decisions.
 
 ### The failure taxonomy: reading scan results correctly
 
@@ -645,9 +649,9 @@ pqscan -l estate.txt -jsonl \
 **Discussion.** Only the first two classes read "the target set is
 unreachable". The `rejected` rows are ANSWERS. They feed the deep
 modes' findings and the rubric. The local `refused` class should stay
-zero for every supported codepoint. The release regression tests keep
-it at zero. The breaker row is the congestion plane doing its job —
-see the hostile-hosts recipe. The exit code stays zero for completed
+zero for every supported codepoint, and the release regression tests
+hold it at zero. The breaker row is the congestion plane doing its job
+(see the hostile-hosts recipe). The exit code stays zero for completed
 scans. Per-target error records do not move it. A non-zero exit means
 the RUN itself failed (binary fault, WAL unwritable, flag misuse).
 
@@ -662,9 +666,8 @@ must not take extra probe load.
 pqscan -l estate.txt -rate 2000 -threads 64 -jsonl
 ```
 
-**Observation.** (live, `-rate 5` on 3 closed local ports — `time`
-shows the bucket's launch-cadence floor; the same run uncapped for
-contrast)
+**Observation.** (live, `-rate 5` on 3 closed local ports; `time`
+shows the launch floor; the uncapped run sits beside it)
 
 ```text
 real    0m0.412s        pqscan -l t3.txt -rate 5   (3 launches ≥ 0.4s at 5 rps: the bucket's floor)
@@ -672,12 +675,12 @@ real    0m0.019s        pqscan -l t3.txt           (uncapped)
 ```
 
 **Discussion.** `-rate` meters launches through a token bucket.
-`-threads` sets the in-flight cap. AIMD owns the window: grow on
+`-threads` sets the in-flight cap. AIMD drives the window: grow on
 successes, halve on probe timeouts, floor at one. A host that fails
 consecutively trips ITS breaker. Later targets on that host emit
 `breaker open` error records WITHOUT a dial (the taxonomy table's
-row). The cooldown keeps the breaker open. Then it half-opens on a
-single probe and closes on success. The defaults are
+row). The cooldown keeps the breaker open. Then the breaker half-opens
+on a single probe and closes on success. The defaults are
 unbounded-sequential. The flags shape the run for the target list.
 
 ### Crash-resume and the WAL journal
@@ -704,10 +707,10 @@ file. Every completed target lands there fsync-batched, under a
 monotone sequence and a run id. A SIGKILL loses nothing but the socket
 in flight. The output may run short. The journal does not. A resume
 replays completed targets into the output (records pass through
-unchanged). It probes only the difference. A run restarted with a
-different target list composes: the journal's keys are `host:port`,
-deduped in input order. The SLO: CI measures a 50-target run at ≤ 6 s
-wall for the half.
+unchanged). It probes only the difference. A restart with a
+different target list still composes: the journal keys are `host:port`,
+deduped in input order. The resume SLO: a 50-target run interrupted at
+midway resumes, and the resumed pass finishes inside 6 s.
 
 ## Records, output and triage
 
@@ -732,11 +735,11 @@ target,host,port,ptr,sni,negotiated,group_name,group_class,suite,version,alpn,qu
 google.com,google.com,443,,,4588,X25519MLKEM768,pq_hybrid,TLS_AES_128_GCM_SHA256,tls-1.3,h2,negotiated,X25519MLKEM768,false,ecdsa-with-SHA256,false,ECDSA,false,false,40,pq-partial,false,negotiated_pq_hybrid(+40),,2026-10-20T10:25:32.034802Z
 ```
 
-**Discussion.** The writers are hand-rolled. No reflection runs. No
-`encoding/json` sits on the hot path. The goldens in the test tree pin
-the column order in the CSV and the key order in the JSONL. A contract
-change shows as a visible golden diff in review. A silent serde behavior
-change cannot hide. The default output is the text one-liner for eyes.
+**Discussion.** The writers are hand-rolled. No reflection runs, and no
+`encoding/json` sits on the hot path. Contract tests pin the CSV column
+order and the JSONL key order, so a shape change shows in every review.
+The output shape cannot change silently. The default output is the text
+one-liner for eyes.
 `-jsonl` is the machine form. `-csv` is the archival form. `-urls` is
 the re-emission for URL-taking scanners.
 
@@ -769,8 +772,7 @@ obsolete draft group accepts the handshake. Material intercepted
 against such a handshake decrypts when the draft breaks. Escalate on
 `hndl`. Treat the sub-60 bands as the worklist. The rubric reads the
 negotiated-plane facts today. The certificate signature analytics sit in
-the `cert` block. `pq.score` rises through the same field as the deep
-findings wire in.
+the `cert` block. The deep findings feed the same `pq.score` field.
 
 ### The rating in words: -explain
 
@@ -796,22 +798,23 @@ google.com:443 group=X25519MLKEM768 class=pq_hybrid suite=TLS_AES_128_GCM_SHA256
 ```
 
 Deep and pq runs add the plan reading. On `-mode deep` the executed
-plan reads in operator words: the probe roll-up, the offered-one
-matrix, the accepted rows (live, `pqscan -u google.com -mode deep -explain`):
+plan reads as plain sentences (live, `pqscan -u google.com -mode deep -explain`).
+It lists the probe roll-up, the offered-one matrix and the accepted
+rows:
 
 ```text
   - deep: the executed standard plan ran 24 probes: 3 accepted, 9 refused with the server's reasons, 12 not-offerable; the offered-one matrix read: group offer set 1/10, quic offer set 1/7, sigalg offer set 0/3, resumption vectors 0/3, hrr probe 1/1; accepted: group/29; quic/h3-exchange; hrr/x25519-shareless — the per-probe detail lives in the jsonl findings.
 ```
 
-On `-mode pq` the reading names the accepted rungs and treats the
-refusal mass as the expected default:
+On `-mode pq` the reading names the accepted rungs. The refusal mass
+reads as the expected default:
 
 ```text
   - deep: the forced PQ offer set sent 8 offers: 1 accepted, 7 refused with the server's reasons, 0 not-offerable; accepted: group/4588; each forced PQ-only group refused unless the server supports that group — the per-probe detail lives in the jsonl findings.
 ```
 
-and a refused dial gets the error-class hint (the record's
-zero-populated probe blocks read as the never-ran lines):
+and a refused dial gets the error-class hint (the empty probe blocks
+render as the never-ran lines):
 
 ```text
   - quic: the lane never ran on this record.
@@ -850,14 +853,13 @@ complete -F _pqscan_completions pqscan
 ```
 
 **Discussion.** The scripts generate from the same flag surface the
-`-h` help renders. The surface: every implemented flag, the
-`-mode`/`-deep` `-sni`/`-completion` value lists, file completion where
-a flag takes a path, plus BOTH dash spellings (`--word` parses anywhere
-`-word` does).
-The completions offer both spellings. Install one-liners and the
+`-h` help renders. The surface covers every implemented flag, the
+`-mode`/`-deep` `-sni`/`-completion` value lists, and file completion
+where a flag takes a path. The completions emit BOTH dash spellings
+(`--word` parses anywhere `-word` does). Install one-liners and the
 persisted locations live in [the install guide](https://github.com/shsingh/pqscan/blob/main/INSTALL.md).
-Re-run the generator after an upgrade. The completion then matches the binary. The `-version` stamp
-is the release stamp on packaged builds.
+Re-run the generator after an upgrade. The completion then matches the
+binary. On packaged builds, `-version` prints the release stamp.
 
 ## Downstream
 
@@ -925,17 +927,17 @@ for downstream tools:
 {"schema":1,"mode":"fast","target":{"input":"8.8.8.8:443","host":"8.8.8.8","ip":"","port":443,"ptr":"dns.google","sni_used":"dns.google"},"handshake":{"negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":true,"state":"negotiated","negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","discovered":{"alt_svc_h3":true,"h3_direct":true}},"cert":{"sig_alg":"ecdsa-with-SHA256","sig_pq":false,"key_alg":"ECDSA","key_pq":false,"dual":false},"pq":{"score":40,"label":"pq-partial","hndl":false,"summary":"negotiated_pq_hybrid(+40)"},"error":""}
 ```
 
-**Discussion.** `-ptr` builds the run's pool off the system resolver
-(bounded: 4 workers, a 2s budget, a 1024-entry LRU of positives).
+**Discussion.** `-ptr` builds the run's pool off the system resolver.
+The pool bounds: 4 workers, a 2s budget, a 1024-entry LRU of positives.
 Misses never cache. `-sni` sets the candidate rule: `auto`/`ptr-then-ip`
 prefer the PTR name and fall back to the literal. `ip-only` always
 takes the literal. The record's `sni_used` carries the candidate
 actually used. `-certs-dir` writes the scan's end-entity certificate
 per host (`<dir>/<host>.pem`). The scan then feeds a CA/policy pass
 without a re-dial. A literal whose PTR does not resolve scans on the
-literal. The miss records as an empty `ptr`. Enrichment is never a
-blocker. Bulk PTR enumeration at scale stays with massdns or zdns.
-Pre-filter there; hand the FQDNs forward.
+literal. The miss records as an empty `ptr`. Enrichment never blocks the scan. For bulk PTR enumeration at scale,
+use massdns or zdns. Filter there, and send the FQDNs to pqscan
+afterwards.
 
 ## The flag map (live, landing, planned)
 
@@ -961,7 +963,7 @@ Pre-filter there; hand the FQDNs forward.
 | the HTTP probe | -http | planned |
 | CIDR expansion | -cidr and CIDR spec lines (per-address expansion is not supported; tracked for follow-up) | planned |
 
-The usage-drift gate in CI checks this map against the flag reference. A
-flag without a man-page row fails the PR. A row outside the
-implemented+planned set fails the PR. The flag map is where a new
-operator starts.
+CI checks this map against the flag reference on every change. A flag
+without a man-page row fails the check. A row outside the implemented
+and planned set fails the check. The flag map is where a new user
+starts.

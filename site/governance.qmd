@@ -27,17 +27,18 @@ Every commit and tag is GPG-signed;
 [key `9CB1781DC2BB28D37A0155DCAAF8226F3F4C1712`](https://github.com/shsingh.gpg)
 (`shain.singh@owasp.org`, GitHub-verified). The
 [`protect-default` ruleset](https://github.com/shsingh/pqscan/rules/25139149)
-enforces `required_signatures` — unsigned commits block the PR — plus
-PR-only merges with code-owner review and required CI checks
-(`build`, `test`, dependency review, PR title gate, site-check).
+enforces `required_signatures`. An unsigned commit blocks the PR merge.
+Only PR merges land. They carry code-owner review and the required CI
+checks (`build`, `test`, dependency review, PR title gate, site-check).
 
 ## Supply chain: SLSA provenance and attestation
 
-Every artifact the CI produces carries **SLSA build provenance** generated
-keylessly in-job by [GitHub Artifact Attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds)
-([ADR-0003](https://github.com/shsingh/pqscan/blob/main/docs/adr/0003-slsa-provenance-attestations.md)):
-Sigstore-signed, bound to this repository's OID issuer, published to the
-public attestation log.
+Every artifact the CI produces carries **SLSA build provenance** from
+[GitHub Artifact Attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds)
+([ADR-0003](https://github.com/shsingh/pqscan/blob/main/docs/adr/0003-slsa-provenance-attestations.md)).
+The provenance is Sigstore-signed, bound to this repository's OID issuer
+and published to the public attestation log. The generation is keyless and
+runs inside the workflow job.
 
 Verify any artifact before running it:
 
@@ -46,8 +47,8 @@ gh attestation verify pqscan-linux-amd64 -R shsingh/pqscan
 ```
 
 The verification contract: the artifact's digest must match a provenance
-record whose repository and workflow identity resolve to
-`shsingh/pqscan`; anything unsigned or unprovable is not distributed.
+record. That record's repository and workflow identity must resolve to
+`shsingh/pqscan`. Anything unsigned or unprovable is not distributed.
 
 ## Automated posture
 

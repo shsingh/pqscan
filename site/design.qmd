@@ -34,9 +34,9 @@ flowchart TB
   C0 -.- FC[AIMD + circuit breakers]
 ```
 
-Design rules: no stage waits on a slow item. Bounded channels carry the
-backpressure. Worker pools carry the explicit budgets. Everything streams.
-Only `-sorted` buffers. Ctrl-C drains the run. The WAL stays consistent.
+No stage waits on a slow item. Bounded channels carry the backpressure.
+Worker pools carry the explicit budgets. Output streams by default; only
+`-sorted` buffers it. Ctrl-C drains the run. The WAL stays consistent.
 
 ## Budgets
 
@@ -55,11 +55,11 @@ Only `-sorted` buffers. Ctrl-C drains the run. The WAL stays consistent.
 ## Adaptive control
 
 The global concurrency ramps toward its cap. An error-rate spike halves the
-window. A circuit breaker cools a bucket that times out repeatedly. A cooled
-target emits a `skipped` record with the reason. The run shows no silent
-gaps. A probe plan runs 6–8 probes per target. Each probe carries its own
-deadline. The scheduler is weighted-fair. One bad subnet cannot block the
-run.
+window. A circuit breaker pauses a target that times out repeatedly. The
+paused target emits a `skipped` record with the reason. The run shows no
+silent gaps. A probe plan runs 6–8 probes per target. Each probe carries
+its own deadline. The scheduler is weighted-fair. One bad subnet cannot
+block the run.
 
 ## Probe-plan model (deep mode)
 
