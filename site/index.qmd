@@ -7,52 +7,50 @@ date: 2026-10-15
 
 ## About this tool
 
-pqscan is a command-line scanner. It reads one target or a target list. It
-writes one scan record per target. The record shows the target's TLS and QUIC
-configuration. The record also shows the target's post-quantum readiness
-rating. The tool composes with the import toolset: target lines in, JSONL
-records out; the run encodes at completion, records in composed input order. The `2026.01` release is live and attested. The
-written specification is in force.
+pqscan is a command-line scanner. Give it one target or a target list, and
+it writes one scan record per target. The record shows the target's TLS and
+QUIC configuration and gives the target a post-quantum readiness rating.
+pqscan composes with the import toolset: target lines in, JSONL records
+out. The `2026.01` release is live and carries build attestations.
 
 **Read the research paper (PDF):** [the paper](pqscan-paper.pdf). The paper is
 the research companion to the written specification.
 
 ## What the record shows
 
-The record contract has eight required keys: schema, mode, target,
-handshake, quic, cert, pq and error. The engine writes one record per
-target. The record shows, per target:
+Eight keys form the record contract: schema, mode, target, handshake,
+quic, cert, pq and error. Each target gets one record, and the record
+shows:
 
-- one negotiated key-group, for example X25519MLKEM768
-- one cipher suite and one protocol version
-- one certificate result: the signature and the key type
-- one QUIC result, if the target answers the UDP plane
-- one readiness rating: a number from 0 to 100
+- one negotiated key-group, for example X25519MLKEM768.
+- one cipher suite and one protocol version.
+- one certificate result: the signature and the key type.
+- one QUIC result, if the target answers the UDP plane.
+- one readiness rating: a number from 0 to 100.
 
 The machine formats give the record as JSON, CSV or text. The `-explain`
-option adds the same facts as plain sentences. The text never adds facts the
-record does not carry.
+option adds the same facts as plain sentences.
 
 ## What the tool reads
 
 The tool reads simple target forms: a domain, an IP address, a host with a
 port. It also reads scan results from other tools. Use these commands only.
 
-- `subfinder -d shain.io -silent`
-- `httpx -silent -ports 443,8443 -p 443,8443 -no-color`
-- `naabu -l domains.txt -p 443,8443,465,993 -silent`
-- `nuclei -l hosts.txt -silent -j`
+- `subfinder -d shain.io -silent`.
+- `httpx -silent -ports 443,8443 -p 443,8443 -no-color`.
+- `naabu -l domains.txt -p 443,8443,465,993 -silent`.
+- `nuclei -l hosts.txt -silent -j`.
 
-These commands are fixed. Other output forms do not parse. The tool reports
-the error and stops.
+These commands are fixed. Other output forms do not parse; the tool
+reports the error and stops.
 
 ## Three scan modes
 
 - *fast*: one handshake. The tool gives the record in milliseconds.
-- *deep*: the probe matrix. The tool sends one probe at a time and records
-  each answer.
-- *pq*: the PQ offer set. The tool sends PQ-only offers. Each refusal carries
-  the server's reason.
+- *deep*: the probe matrix. The tool sends a bounded probe set per target,
+  and every answer lands in the record.
+- *pq*: the PQ offer set. The tool offers PQ-only groups, and each
+  refusal carries the server's reason.
 
 ## Measured performance
 
@@ -77,9 +75,9 @@ the error and stops.
 </div>
 ```
 
-The numbers come from measured runs. The release gate re-runs the rate and
-the size checks at every cut. Published numbers stay current. The latency
-model and the budget decomposition: [Design](design.qmd).
+The numbers come from measured runs. The release pipeline re-runs the rate
+and size checks at every cut, so the published numbers stay current. The
+latency model and the budget table sit on the [Design](design.qmd) page.
 
 ## Start
 
@@ -118,9 +116,9 @@ The sentences show what is safe today and what is not.
 | [httpx / nuclei / naabu](https://github.com/projectdiscovery) | Pipe-first dialect: streaming JSONL, silent output, resume, sharding | Scope centred on HTTP content and port enumeration; cipher configuration delegated to pqscan |
 | [Censys / Shodan](https://search.censys.io) | Large-scale PQC observation datasets | Remote datasets only; no on-demand probing of arbitrary target lists |
 
-Port and host discovery compose with the adjacent tools. See
-[Recipes](recipes.qmd). pqscan covers the cipher-configuration plane: TLS and
-QUIC handshake parameters, certificates, PQC classification.
+Port and host discovery compose with the adjacent tools (see
+[Recipes](recipes.qmd)). pqscan covers the cipher-configuration plane: TLS
+and QUIC handshake parameters, certificates, PQC classification.
 
 ## Security
 
