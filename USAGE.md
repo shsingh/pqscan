@@ -16,8 +16,8 @@ DESCRIPTION
     pqscan reads the cipher-configuration plane of remote endpoints.
     Two handshake planes:
 
-      TCP : crypto/tls as the negotiation core and the hello
-            construction; the share-less raw first-flight offer forces
+      TCP : crypto/tls is the negotiation core and the hello
+            construction. The share-less raw first-flight offer forces
             the non-stdlib groups (uTLS presets stay planned).
       UDP : quic-go carries TLS 1.3 inside QUIC v1 (h3), with the same
             group control.
@@ -25,14 +25,15 @@ DESCRIPTION
     Modes:
 
       fast : one engineered handshake per target (browser-grade hello,
-             hybrid ML-KEM key share preferred); negotiated parameters,
-             certificate chain, ALPN, the session features.
+             hybrid ML-KEM key share preferred). It records negotiated
+             parameters, the certificate chain, ALPN and the session
+             features.
       deep : computed probe plan executed per target (offer-one /
              observe-accept over suites, versions, groups, signature
              algorithms; HRR detection, resumption, 0-RTT checks).
-      pq   : the forced PQ-group offer set (the registered PQ codepoints),
-             PQ signature and certificate classification, the readiness
-             rating with the HNDL risk flag.
+      pq   : the forced PQ-group offer set (the registered PQ
+             codepoints), PQ signature and certificate classification.
+             The readiness rating carries the HNDL risk flag.
       selftest : exercises the local engine stack against an embedded
              instrumented endpoint.
 
@@ -41,15 +42,12 @@ DESCRIPTION
 
     OPTIONS
     DOUBLE-DASH EQUIVALENCE: every implemented flag parses under both
-    dash spellings — a row below written "-mode" spells the same as
-    "--mode" (one and two dashes read alike, never a different
-    surface), and the letter flags behave identically ("--u" parses
-    like "-u", likewise "--l" and "--o"). This preamble is the
-    equivalence's one home: it covers every row this block's engine
-    implements today (planned rows name flags no build registers yet;
-    such a row parses no dash form until an implementation exists), and
-    both shell completions offer both spellings for every implemented
-    flag.
+    dash spellings. A row written "-mode" spells the same as "--mode".
+    The letter flags behave identically too: "--u" parses like "-u",
+    likewise "--l" and "--o". Planned rows name flags no build
+    registers yet; such a row parses no dash form until an
+    implementation exists. Both shell completions offer both spellings
+    for every implemented flag.
 
     GENERAL
     -version          Report the version stamp, then stop (the release
@@ -346,7 +344,7 @@ EXAMPLES
         203.0.113.9:443 group=- class=- suite=- version=- cert=-/- error=dial tcp 203.0.113.9:443: i/o timeout
 
     Diagnostics arm the human stream on stderr and optionally write the
-    machine report; bug reports and scan-related feature requests carry
+    machine report. Bug reports and scan-related feature requests carry
     both:
 
         $ pqscan -u google.com -debug -debug-out diag.json
@@ -359,10 +357,10 @@ EXAMPLES
 EXIT STATUS
     0     Scan completed (empty or not; results in the output stream).
     1     Runtime error (engine or system failure).
-    64    EX_USAGE: a command-line mistake refused before any scan
-          (flag-parse errors, no targets, unknown -mode/-deep/-sni, a
-          bogus -shard spec, -resume without -o, -explain under a
-          machine output format).
+    64    EX_USAGE: a command-line mistake refused before any scan.
+          The classes: flag-parse errors, no targets, unknown
+          -mode/-deep/-sni, a bogus -shard spec and -resume without -o.
+          It also refuses -explain under a machine output format.
     130   Interrupted (planned: no SIGINT handler exists in the tree
           yet).
 
@@ -380,19 +378,20 @@ FILES
                     fsync-batched).
 
 DIAGNOSTICS
-    -stats prints: engine rate (handshakes/s), in-flight per plane, error
-    taxonomy (timeouts / rejections / alerts), DNS-pool health, breaker
-    states (cooled subnets with reasons). A cooled bucket's targets emit
+    -stats prints the engine rate (handshakes/s), the in-flight per plane
+    and the error taxonomy (timeouts / rejections / alerts). It also
+    prints DNS-pool health and the breaker states (cooled subnets with
+    reasons). A cooled bucket's targets emit
     skipped records with reason - never silent.
 
-    -debug prints the complete decision log. Every probe event (a
-    probe, a QUIC handshake, a refusal, a classification, a timeout, an
-    alert) prints as one line on stderr. The stream ends in a
-    human-readable summary block. -debug-out writes the same run as
+    -debug prints the complete decision log. Every probe event prints
+    as one line on stderr. The event faces: a probe, a QUIC handshake,
+    a refusal, a classification, a timeout, an alert. The stream ends
+    in a human-readable summary block. -debug-out writes the same run as
     schema-1 JSON (machine triage: jq '.summary', jq '.events'
-    filters). Anything odd in a run — engine errors, an odd server
-    behaviour, packets or ciphers outside the expectation — sits in
-    that record. The issue templates require the `-debug -debug-out
+    filters). Anything odd in a run sits in that record. The odd faces:
+    engine errors, an odd server behaviour, packets or ciphers outside
+    the expectation. The issue templates require the `-debug -debug-out
     diag.json` attachments for bug reports; scan-related feature
     requests carry them, too.
 
