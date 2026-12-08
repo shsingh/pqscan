@@ -5,9 +5,9 @@ title: Roadmap
 # Roadmap
 
 Live work runs on the
-[pqscan Roadmap board](https://github.com/users/shsingh/projects/6). The
-Target and Status fields set execution order and state. The pinned work
-register tracks the lane map on the issue tracker; native `blocked-by`
+[pqscan Roadmap board](https://github.com/users/shsingh/projects/6), where
+the Target and Status fields set execution order and state. The pinned work
+register tracks the lane map on the issue tracker, and native `blocked-by`
 edges enforce the order.
 
 The milestone ladder lived on this page through the `2026.01` candidates.

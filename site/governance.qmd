@@ -11,9 +11,10 @@ supply-chain posture, and the verification commands.
 
 ## Architecture Decision Records
 
-Structured decisions live in the repository:
-[the decision records](https://github.com/shsingh/pqscan/tree/main/docs/adr) — accepted
-records are immutable, superseded only by newer ones.
+The architecture decisions live as
+[decision records](https://github.com/shsingh/pqscan/tree/main/docs/adr) in
+the repository. An accepted record is immutable; a newer record supersedes
+it.
 
 | Record | Decision | Status |
 |---|---|---|

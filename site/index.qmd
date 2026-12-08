@@ -7,20 +7,20 @@ date: 2026-10-15
 
 ## About this tool
 
-pqscan is a command-line scanner. It reads one target or a target list, and
-writes one scan record per target. The record shows the target's TLS and QUIC
-configuration and gives the target a post-quantum readiness rating. The tool
-composes with the import toolset: target lines in, JSONL records out.
-The `2026.01` release is live and carries build attestations.
+pqscan is a command-line scanner. Give it one target or a target list, and
+it writes one scan record per target. The record shows the target's TLS and
+QUIC configuration and gives the target a post-quantum readiness rating.
+pqscan composes with the import toolset: target lines in, JSONL records
+out. The `2026.01` release is live and carries build attestations.
 
 **Read the research paper (PDF):** [the paper](pqscan-paper.pdf). The paper is
 the research companion to the written specification.
 
 ## What the record shows
 
-The record contract has eight required keys: schema, mode, target,
-handshake, quic, cert, pq and error. The tool writes one record per
-target. Per target, the record shows:
+Eight keys form the record contract: schema, mode, target, handshake,
+quic, cert, pq and error. Each target gets one record, and the record
+shows:
 
 - one negotiated key-group, for example X25519MLKEM768.
 - one cipher suite and one protocol version.
@@ -41,16 +41,16 @@ port. It also reads scan results from other tools. Use these commands only.
 - `naabu -l domains.txt -p 443,8443,465,993 -silent`.
 - `nuclei -l hosts.txt -silent -j`.
 
-These commands are fixed. Other output forms do not parse. The tool reports
-the error and stops.
+These commands are fixed. Other output forms do not parse; the tool
+reports the error and stops.
 
 ## Three scan modes
 
 - *fast*: one handshake. The tool gives the record in milliseconds.
-- *deep*: the probe matrix. The tool sends a bounded probe set per target
-  and records every answer.
-- *pq*: the PQ offer set. The tool sends PQ-only offers. Each refusal
-  carries the server's reason.
+- *deep*: the probe matrix. The tool sends a bounded probe set per target,
+  and every answer lands in the record.
+- *pq*: the PQ offer set. The tool offers PQ-only groups, and each
+  refusal carries the server's reason.
 
 ## Measured performance
 

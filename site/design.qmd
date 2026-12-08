@@ -34,9 +34,10 @@ flowchart TB
   C0 -.- FC[AIMD + circuit breakers]
 ```
 
-No stage waits on a slow item. Bounded channels carry the backpressure.
-Worker pools carry the explicit budgets. Output streams by default; only
-`-sorted` buffers it. Ctrl-C drains the run. The WAL stays consistent.
+No stage waits on a slow item. Bounded channels carry the backpressure,
+and worker pools hold the explicit budgets. Output streams by default;
+only `-sorted` buffers it. Ctrl-C drains the run, and the WAL stays
+consistent.
 
 ## Budgets
 
@@ -54,12 +55,12 @@ Worker pools carry the explicit budgets. Output streams by default; only
 
 ## Adaptive control
 
-The global concurrency ramps toward its cap. An error-rate spike halves the
-window. A circuit breaker pauses a target that times out repeatedly. The
-paused target emits a `skipped` record with the reason. The run shows no
-silent gaps. A probe plan runs 6–8 probes per target. Each probe carries
-its own deadline. The scheduler is weighted-fair. One bad subnet cannot
-block the run.
+The global concurrency ramps toward its cap. When probes time out, the
+error-rate spike halves the window, and a circuit breaker pauses the
+offending target. The paused target emits a `skipped` record with the
+reason, so the run never hides a gap. A probe plan runs 6–8 probes per
+target, each with its own deadline. The scheduler is weighted-fair, so one
+bad subnet cannot block the run.
 
 ## Probe-plan model (deep mode)
 
@@ -74,11 +75,11 @@ flowchart TB
   V --> W[classify + score + emit]
 ```
 
-The profile handshake prunes the plan. A suite that already negotiated does
-not re-probe. A group the server re-routed via HRR carries its mark. The
-default plan caps at 24 probes per target. `-deep full` unlocks the complete
-matrix: 80 probes on the current registry snapshot. The list auto-tracks
-`crypto/tls`.
+The profile handshake prunes the plan. A suite that already negotiated
+does not re-probe, and a group the server re-routed via HRR carries its
+mark. The default plan caps at 24 probes per target. `-deep full` unlocks
+the complete matrix: 80 probes on the current registry snapshot, and the
+list auto-tracks `crypto/tls`.
 
 ## PQC classification
 
@@ -88,4 +89,4 @@ shows the readiness rating as `pq=<label>(<score>)`. The bands: `pq-ready`,
 `pq-ready-hybrid`, `pq-partial`, `pq-missing`. The record also carries the
 **HNDL flag**. HNDL names a classic-only key exchange with long-lived
 certificates. Recorded traffic then stays decryptable to a future quantum
-attacker.
+attacker — the harvest-now-decrypt-later case.

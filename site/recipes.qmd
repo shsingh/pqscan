@@ -4,10 +4,10 @@ title: Recipes
 
 # Recipes — tool import and chain examples
 
-Each recipe uses the cookbook grammar. *Problem* names the operational
-need. *Solution* gives the exact command to run. *Discussion* explains the
-mechanics behind it. Every `Solution` on this page ran, and its
-`Observation` carries the captured output of that run.
+Each recipe follows the cookbook grammar: *Problem* names the need,
+*Solution* gives the exact command, and *Discussion* explains the
+mechanics. Every `Solution` on this page ran, and its `Observation`
+carries the captured output of that run.
 `pqscan` reads upstream output as input lines. It needs no extra flag
 unless the format needs disambiguation.
 
@@ -62,16 +62,16 @@ tool versions captured with it: subfinder v2.16.0 → httpx v1.12.0:
 {"schema":1,"mode":"fast","target":{"input":"oi.shain.io","host":"oi.shain.io","ip":"","port":443,"ptr":"","sni_used":""},"handshake":{"negotiated":4588,"group_name":"X25519MLKEM768","group_class":"pq_hybrid","suite":"TLS_AES_128_GCM_SHA256","version":"tls-1.3","alpn_neg":"h2"},"quic":{"attempted":false,"state":"skipped: no alt-svc h3 hint","negotiated":0,"group_name":"","group_class":"","discovered":{"alt_svc_h3":false,"h3_direct":false}},"cert":{"sig_alg":"sha256WithRSAEncryption","sig_pq":false,"key_alg":"RSA","key_pq":false,"dual":false},"pq":{"score":40,"label":"pq-partial","hndl":false,"summary":"negotiated_pq_hybrid(+40)"},"error":""}
 ```
 
-**Discussion.** subfinder streams bare domains. httpx resolves the domains
-and probes them. It answers `scheme://host` lines. The input grammar strips
-those lines to host specs natively, so the chain needs no flag and no
-adapter. The probe is browser-grade. The ClientHello offers the stdlib
-default group preference order (MLKEM hybrid first) and ALPN `h2,http/1.1`.
-It records what the server SELECTED. Negotiation is the assertion. The
-chain parses no configuration. Each upstream tool keeps its own job;
-nothing re-implements another tool's job. A httpx `-csv` render refuses
-at import — that is the documented boundary. The pinned text commands are
-the whole import contract.
+**Discussion.** subfinder streams bare domains. httpx resolves them and
+probes each host, answering `scheme://host` lines. The input grammar
+strips those lines natively, so the chain needs no flag and no adapter.
+The probe is browser-grade: the ClientHello offers the stdlib default
+group order (MLKEM hybrid first) and ALPN `h2,http/1.1`. What lands in
+the record is what the server SELECTED — negotiation is the assertion,
+and the chain parses no configuration. Each upstream tool keeps its own
+job. No chain step re-implements another tool's job. A httpx `-csv`
+render refuses at import; the pinned text commands are the whole import
+contract.
 
 ### Port truth first
 
@@ -248,10 +248,10 @@ The pipe is the implicit default input (no marker needed). `-l -` is the
 explicit stdin-file alias. `--` composes beside `-u`/`-l`. Every flag
 also parses under two dashes (`--mode` is `-mode`). The completions offer
 both spellings. Specs dedupe by host:port in input order. Unreachable
-endpoints are NOT refusals. They are records with `error` set. The
-failure-taxonomy recipe below classifies them. CIDR spec lines refuse.
-Per-address expansion is not supported (the grammar parses the class;
-the expansion is the boundary).
+endpoints are NOT refusals; they are records with `error` set (the
+failure-taxonomy recipe below classifies them). CIDR spec lines refuse
+because per-address expansion is not supported — the grammar parses the
+class; the expansion is the boundary.
 
 ## Modes: fast, deep, pq
 
@@ -367,9 +367,8 @@ sigalg count.
 The 8 QUIC rungs carry: the 6 group rungs, the RFC 9369
 transport-version rung, the functional HTTP/3 rung.
 The list auto-tracks `crypto/tls`. A Go upgrade that gains a suite
-grows the matrix. Standard never exceeds its 24-probe budget. `full`
-trades the budget for coverage. Point it at ONE asset. It is not the
-run for a target list.
+grows the matrix. Standard never exceeds its 24-probe budget. `full` trades the budget for coverage. Point it at ONE asset, never at
+a target list.
 
 ### -mode pq — the PQ offer set
 
@@ -409,8 +408,8 @@ block. A draft-HRR acceptance trips `pq.hndl` — the
 harvest-now-decrypt-later flag. Material intercepted against a
 draft-group handshake decrypts when the draft breaks. The rest of the
 suite may look modern. The obsolete-Kyber oracle is the share-less offer
-of 25497. The HRR answers by demanding the draft. That finding feeds the
-compatibility decisions. Schedule this mode FIRST on any asset whose
+of 25497. The HRR answers by demanding the draft in its HelloRetryRequest. That
+finding feeds the compatibility decisions. Schedule this mode FIRST on any asset whose
 `pq.label` reads below `pq-ready-hybrid`.
 
 ## The cipher questions
@@ -680,8 +679,8 @@ successes, halve on probe timeouts, floor at one. A host that fails
 consecutively trips ITS breaker. Later targets on that host emit
 `breaker open` error records WITHOUT a dial (the taxonomy table's
 row). The cooldown keeps the breaker open. Then the breaker half-opens
-on a single probe and closes on success. The defaults are
-unbounded-sequential. The flags shape the run for the target list.
+on a single probe and closes on success. By default the run is unbounded and sequential; the flags shape it for
+the target list.
 
 ### Crash-resume and the WAL journal
 
@@ -963,7 +962,6 @@ afterwards.
 | the HTTP probe | -http | planned |
 | CIDR expansion | -cidr and CIDR spec lines (per-address expansion is not supported; tracked for follow-up) | planned |
 
-CI checks this map against the flag reference on every change. A flag
-without a man-page row fails the check. A row outside the implemented
-and planned set fails the check. The flag map is where a new user
-starts.
+CI checks this map against the flag reference on every change. A
+man-page row missing a flag fails, and so does a row outside the
+implemented and planned set. The flag map is where a new user starts.

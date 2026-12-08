@@ -3,12 +3,12 @@ title: "Record schema"
 ---
 
 The output contract is one schema-1 record per target per pass, in JSONL.
-The tool encodes the output at completion, in composed input order. The
-tables below list every field the writers emit. Contract tests pin the byte
+The records encode at completion, in the order the tool read the targets.
+The tables below list every field the writers emit. Contract tests pin the byte
 shape. CI checks the lists against the published
 [machine-readable schema](https://github.com/shsingh/pqscan/blob/main/docs/schema-v1.json)
-on every change. Full prose context:
-[the machine-format section](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-dialect-and-machine-format).
+on every change. For the full prose
+context, read [the machine-format section](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-dialect-and-machine-format).
 
 ## Block order
 
