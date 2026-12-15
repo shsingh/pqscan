@@ -55,7 +55,7 @@ func TestRateAtLeast(t *testing.T) {
 }
 
 // TestSLOCoreEvidence: W=8 concurrent workers × 25 handshakes on loopback
-// — the ≥2,500 h/s/core SLO cell (spec §7.8), measured.
+// — the ≥2,500 h/s/core SLO cell (spec [§7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced)), measured.
 func TestSLOCoreEvidence(t *testing.T) {
 	addr := fixtures.StartFixtureServer(t, fixtures.ServerConfig{
 		Name:             "t13-hybrid-mlkem",

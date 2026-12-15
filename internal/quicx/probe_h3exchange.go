@@ -57,7 +57,7 @@ const (
 )
 
 // VerifyH3Exchange runs the functional HTTP/3 probe (PQ-69, issue #181,
-// spec §5.3/§7.5): one QUIC v1 dial (ALPN h3, no forced group — the
+// spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)/[§7.5](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#75-quic-engine-specifics)): one QUIC v1 dial (ALPN h3, no forced group — the
 // exchange verification tests the h3 layer, not group acceptance), then
 // the server's SETTINGS frame, then ONE HTTP/3 GET / through the pinned
 // quic-go http3 stack. Rejections and a broken h3 layer are classified

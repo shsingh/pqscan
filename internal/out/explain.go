@@ -109,7 +109,7 @@ func ratingLine(p *PqRecord) string {
 const hndlLine = "  - hndl: HARVEST-NOW-DECRYPT-LATER exposure. The endpoint accepts an obsolete draft PQ group (a pre-ML-KEM algorithm). Those handshakes stay decryptable to a future quantum computer. Remove the draft groups from the server configuration."
 
 // The deep block's finding result vocabulary — the record's own contract
-// (DeepFinding, spec §8): accepted | rejected | refused | error. The
+// (DeepFinding, spec [§8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#8-cli-surface)): accepted | rejected | refused | error. The
 // renderer counts the record's fields and invents nothing past them.
 const (
 	deepResultAccepted = "accepted"
@@ -130,7 +130,7 @@ type deepTally struct {
 }
 
 // deepFamilies is the plan's probe-id vocabulary in plan order (spec
-// §7.4's phase-2 kinds): the roll-up groups the findings by the ids'
+// [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)'s phase-2 kinds): the roll-up groups the findings by the ids'
 // common prefix and reports each family's yield acc/tot. A finding
 // outside the table (a future kind) rolls up under "other" so the
 // reading's counts stay complete. The family names are the reading's

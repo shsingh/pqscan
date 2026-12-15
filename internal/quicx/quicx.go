@@ -1,6 +1,6 @@
 // Package quicx hosts the UDP handshake plane on quic-go: TLS 1.3 inside
 // QUIC v1 (h3) with the same key-exchange group control as the TCP plane
-// (spec §5.7, §7.5; PQ-06).
+// (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability), [§7.5](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#75-quic-engine-specifics); PQ-06).
 package quicx
 
 import "errors"
@@ -9,7 +9,7 @@ import "errors"
 // h3 — the QUIC-plane truth's protocol token).
 const H3ALPN = "h3"
 
-// QuicResult carries one QUIC handshake observation (spec §5.7). Group
+// QuicResult carries one QUIC handshake observation (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)). Group
 // semantics match the TCP plane; classes come from the shared taxonomy.
 type QuicResult struct {
 	Group       uint32 // negotiated key-exchange group (4588 = X25519MLKEM768)
@@ -30,14 +30,14 @@ type QuicResult struct {
 }
 
 // H3Negotiated reports whether the session negotiated h3 (PQ-25, spec
-// §5.3: the direct QUIC handshake is the TRUTH, Alt-Svc the hint only).
+// [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix): the direct QUIC handshake is the TRUTH, Alt-Svc the hint only).
 // The lane wiring reads exactly this off the probe's result.
 func (r *QuicResult) H3Negotiated() bool {
 	return r.State == "negotiated" && r.ALPN == H3ALPN
 }
 
 // CostStats = per-connection cost of one QUIC session (feeds the 10k
-// in-flight budget validation, spec §7.5).
+// in-flight budget validation, spec [§7.5](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#75-quic-engine-specifics)).
 type CostStats struct {
 	Sessions    int
 	HeapDeltaKB float64 // per-session heap delta, KB

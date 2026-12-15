@@ -59,7 +59,7 @@ naabu -l domains.txt -p 443,8443,993 -silent | ./pqscan -from-naabu -jsonl
   flag on an obsolete-draft acceptance, `summary`), and in deep mode
   `.deep` (`mode`, `attempted`, `ok`, `rejected`, `findings[]`), `.error`. Non-negotiated states (`hrr`, `alert`,
   `skipped`, `error`) are recorded facts with reasons. The full schema
-  example is in [`docs/spec.md` §5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#5-feature-set);
+  example is in [`docs/spec.md` §5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability);
   recipes live on the [site](https://pqscan.kalatopi.sh/) and in
   [`docs/spec.md#6-chaining-reference-implementations`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#6-chaining-reference-implementations).
 - **Verify before trusting a binary**: every artifact from CI carries SLSA

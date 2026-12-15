@@ -6,7 +6,7 @@ package chains
 // not a covering array: every adapter ENTRY crossed with the consumer-flag
 // families, offline by construction.
 //
-// The entry axis (spec §6's chaining contract):
+// The entry axis (spec [§6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#6-chaining-reference-implementations)'s chaining contract):
 //
 //	raw stdin pipe ∨ -l - ∨ -from-naabu FILE ∨ -from-httpx FILE ∨
 //	-from-nuclei FILE
@@ -302,7 +302,7 @@ func TestChainCells(t *testing.T) {
 					}
 				}
 
-				// the §5.7 stream dialect: results only on the record
+				// the [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) stream dialect: results only on the record
 				// stream; notes and progress stream to stderr.
 				for _, line := range splitChainLines(stream) {
 					if strings.Contains(line, "pqscan:") {

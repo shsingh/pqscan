@@ -17,7 +17,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Fixture building (all in-code; spec §10.1 fixture-first).
+// Fixture building (all in-code; spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures) fixture-first).
 //
 // RSA/ECDSA chains are genuinely key-signed via x509.CreateCertificate.
 //

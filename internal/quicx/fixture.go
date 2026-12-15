@@ -21,7 +21,7 @@ import (
 // FixtureH3 spins a local QUIC v1 listener (ALPN h3, self-signed cert,
 // pinned group preferences) that also CARRIES the h3 plane: the http3
 // server reads its SETTINGS frames and answers one HTTP/3 request (the
-// PQ-69 functional-h3 ground truth; spec §10.1). Exported so sibling
+// PQ-69 functional-h3 ground truth; spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)). Exported so sibling
 // packages' test fixtures reuse the same listener (discovery's h3-direct
 // half, PQ-25) instead of duplicating cert + accept plumbing.
 //
@@ -45,7 +45,7 @@ func FixtureH3(t *testing.T, curvePrefs []tls.CurveID) string {
 
 // FixtureH3V2 spins a local QUIC v2 listener (RFC 9369: the QUIC
 // transport version pinned to v2 ONLY, ALPN h3, self-signed cert) that
-// carries the h3 plane like FixtureH3 does (PQ-69, spec §10.1). A
+// carries the h3 plane like FixtureH3 does (PQ-69, spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)). A
 // version negotiation from a v1-only offer answers with quic-go's
 // version-negotiation error — the fixture carries the v2-only host
 // shape. Exported so sibling packages' tests reuse it; the listener

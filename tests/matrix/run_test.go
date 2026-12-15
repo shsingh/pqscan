@@ -14,7 +14,7 @@ package matrix
 //  2. stdout carries the selector's records ONLY (one schema-1 JSON object
 //     per line for the JSONL format, header+rows for CSV, scheme://host:port
 //     lines for URLs, one record line per target for text) — and never any
-//     progress line (progress/notes are stderr-side, the §5.7 dialect rule);
+//     progress line (progress/notes are stderr-side, the [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) dialect rule);
 //  3. -explain renders iff (resolved text ∧ -explain on): the explain
 //     blocks ride the text stream; under a machine format they never appear
 //     (and the record's verdict tail pq=<label>(<score>) still rides);
@@ -310,7 +310,7 @@ func TestFlagMatrixRun(t *testing.T) {
 			}
 
 			// invariant 2: stdout = the selector's records only, never a
-			// progress line (the §5.7 dialect rules)
+			// progress line (the [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) dialect rules)
 			for _, line := range splitLines(stdout.String()) {
 				if strings.Contains(line, "pqscan: progress:") {
 					t.Errorf("case %s: progress line on stdout: %q", c.ID, first80(line))

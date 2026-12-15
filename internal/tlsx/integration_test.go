@@ -8,7 +8,7 @@ import (
 
 // Live-network ground truth for the capability matrix. Skipped unless
 // PQSCAN_INTEGRATION=1: CI stays offline; a maintainer runs these before
-// the M0 gate closes (spec §10.1).
+// the M0 gate closes (spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)).
 func integrationOnly(t *testing.T) {
 	t.Helper()
 	if os.Getenv("PQSCAN_INTEGRATION") == "" {

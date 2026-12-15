@@ -1,7 +1,7 @@
 // Package resolver provides the PQ-26 PTR/SNI lookup pool for pqscan: a
 // bounded reverse-DNS worker pool, an LRU result cache and the SNI host-name
-// strategies the scanner applies to IP targets (spec §5.1 targeting table,
-// §7.2 pipeline shape, §8 CLI surface -sni knob).
+// strategies the scanner applies to IP targets (spec [§5.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery) targeting table,
+// [§7.2](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#72-pipeline-shape-five-stages-all-bounded-all-streaming) pipeline shape, [§8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#8-cli-surface) CLI surface -sni knob).
 //
 // Every DNS touch is INJECTED: Options.LookupAddr supplies the lookup — the
 // production pool wires the system resolver (net.DefaultResolver), tests
@@ -19,7 +19,7 @@ import (
 	"time"
 )
 
-// SNI strategies for IP targets (spec §5.1; selectable via Options.SNIStrategy).
+// SNI strategies for IP targets (spec [§5.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery); selectable via Options.SNIStrategy).
 const (
 	// StrategyAuto is the fast-mode default: the PTR hostname first, else the
 	// IP literal.

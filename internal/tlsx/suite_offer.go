@@ -1,6 +1,6 @@
 package tlsx
 
-// suite_offer.go is the PQ-20 offer-one probe surface (spec §7.4's suite
+// suite_offer.go is the PQ-20 offer-one probe surface (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)'s suite
 // + version matrix, --mode deep executor): one ADDITIVE helper beside the
 // ladder — no change to any existing surface's shape.
 
@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Suite observation states (the deep block's findings vocabulary, spec §8
+// Suite observation states (the deep block's findings vocabulary, spec [§8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#8-cli-surface)
 // --mode: accepted | rejected | refused | error):
 //
 //   - accepted: the server negotiated the offered thing (a forced suite on
@@ -41,14 +41,14 @@ type SuiteObservation struct {
 }
 
 // SuiteOfferProbe offers ONE cipher suite on ONE forced protocol version
-// and observes accept/reject (spec §7.4's offer-one row; PQ-20's suite
+// and observes accept/reject (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)'s offer-one row; PQ-20's suite
 // dispatch). suiteName must be a stdlib-reported name (the secure list or
 // the insecure list — an RC4/CBC offer is the scanner's legitimate fact);
 // suiteName == "" offers the browser-grade default suite set, which makes
 // the same call the VERSION probe (offer the version, default suites).
 //
 // The forced version is min=max (a single-version handshake: acceptance
-// at one version implies nothing at another). TLS 1.3 caveat (spec §7.4's
+// at one version implies nothing at another). TLS 1.3 caveat (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)'s
 // matrix note): crypto/tls does not restrict the 1.3 suite list — every
 // 1.3 offer carries the fixed set, so a 1.3 suite's per-suite
 // accept/reject is NOT observable from the stdlib client; the probe

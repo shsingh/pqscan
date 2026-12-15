@@ -14,7 +14,7 @@ import toolset's forms and writes them out: stdin → stdout, streaming
 JSONL, the chain `subfinder` → `httpx` → `naabu` → `nuclei`.
 
 **Status:** the `2026.01` release is live and attested.
-The specification ([`docs/spec.md`](docs/spec.md)) is in force.
+The specification ([`docs/spec.md`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md)) is in force.
 
 ## What it does
 
@@ -43,7 +43,7 @@ Rows tagged *historical* carry the capture of their evidence run; google.com
 is the live reference target for re-measurement.
 
 Measured baselines (spec
-[`§7.8`](docs/spec.md#7-the-hard-part-async-architecture-and-throughput-first-class)):
+[Benchmarks and SLOs, §7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced)):
 the SLO suite re-runs on every perf-suite merge; this table carries the
 current numbers. The linked evidence comments carry the verbatim run
 transcripts.
@@ -69,8 +69,7 @@ naabu -l domains.txt -p 443,8443,993 -silent | pqscan -mode fast -jsonl
 pqscan -u google.com -mode deep -deep full -jsonl
 
 # the weekly PQ job over the target list; jq reports every below-ready target
-pqscan -l targets.txt -jsonl \
-  | jq -r 'select(.pq.score < 60) | [.target.host,.pq.label,(.pq.hndl|tostring)] | @tsv'
+pqscan -l targets.txt -jsonl | jq -r 'select(.pq.score < 60) | [.target.host,.pq.label,(.pq.hndl|tostring)] | @tsv'
 ```
 
 A defect report needs the diagnostics. Re-run the same arguments with
@@ -81,22 +80,22 @@ the templates require the diagnostics attached.
 ## Specification and roadmap
 
 The canonical specification is
-[`docs/spec.md`](docs/spec.md). Every issue links the sections it
+[`docs/spec.md`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md). Every issue links the sections it
 implements through the heading anchors.
 
 | Section | Anchor |
 |---|---|
-| Problem statement | [`docs/spec.md#1-problem-statement`](docs/spec.md#1-problem-statement) |
-| Goals and non-goals | [`docs/spec.md#2-goals-and-non-goals`](docs/spec.md#2-goals-and-non-goals) |
-| Related work | [`docs/spec.md#3-related-work--the-plain-survey`](docs/spec.md#3-related-work--the-plain-survey) |
-| Language decision | [`docs/spec.md#4-language-decision-go-or-rust`](docs/spec.md#4-language-decision-go-or-rust) |
-| Feature set | [`docs/spec.md#5-feature-set`](docs/spec.md#5-feature-set) |
-| Chaining recipes | [`docs/spec.md#6-chaining-reference-implementations`](docs/spec.md#6-chaining-reference-implementations) |
-| Async architecture and throughput | [`docs/spec.md#7-the-hard-part-async-architecture-and-throughput-first-class`](docs/spec.md#7-the-hard-part-async-architecture-and-throughput-first-class) |
-| CLI surface | [`docs/spec.md#8-cli-surface`](docs/spec.md#8-cli-surface) |
-| Milestones | [`docs/spec.md#9-milestones`](docs/spec.md#9-milestones) |
-| Test and verification | [`docs/spec.md#10-test-and-verification-strategy`](docs/spec.md#10-test-and-verification-strategy) |
-| PQC codepoints (registry snapshot) | [`docs/spec.md#appendix-a-pqc-codepoint-reference-snapshot`](docs/spec.md#appendix-a-pqc-codepoint-reference-snapshot) |
+| Problem statement | [`docs/spec.md#1-problem-statement`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#1-problem-statement) |
+| Goals and non-goals | [`docs/spec.md#2-goals-and-non-goals`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#2-goals-and-non-goals) |
+| Related work | [`docs/spec.md#3-related-work--the-plain-survey`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#3-related-work--the-plain-survey) |
+| Language decision | [`docs/spec.md#4-language-decision-go-or-rust`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#4-language-decision-go-or-rust) |
+| Feature set | [`docs/spec.md#5-feature-set`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#5-feature-set) |
+| Chaining recipes | [`docs/spec.md#6-chaining-reference-implementations`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#6-chaining-reference-implementations) |
+| Async architecture and throughput | [`docs/spec.md#7-the-hard-part-async-architecture-and-throughput-first-class`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#7-the-hard-part-async-architecture-and-throughput-first-class) |
+| CLI surface | [`docs/spec.md#8-cli-surface`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#8-cli-surface) |
+| Milestones | [`docs/spec.md#9-milestones`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#9-milestones) |
+| Test and verification | [`docs/spec.md#10-test-and-verification-strategy`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#10-test-and-verification-strategy) |
+| PQC codepoints (registry snapshot) | [`docs/spec.md#appendix-a-pqc-codepoint-reference-snapshot`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#appendix-a-pqc-codepoint-reference-snapshot) |
 
 The milestone list is historical. The record lives in the repository's
 milestones and the closed issues. The releases and the live CLI surface

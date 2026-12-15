@@ -24,7 +24,7 @@ func conv(in []uint32) []tls.CurveID {
 
 // ProbeQUIC runs one QUIC v1 handshake (TLS 1.3 inside QUIC, ALPN h3)
 // with forced group preferences; reports the negotiated group via the
-// session's TLS ConnectionState (spec §5.7, §7.5). Server silence and
+// session's TLS ConnectionState (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability), [§7.5](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#75-quic-engine-specifics)). Server silence and
 // refusals are classified as results, never errors.
 func ProbeQUIC(addr, host string, groups []uint32, timeout time.Duration) (*QuicResult, error) {
 	return probeQUICVersion(addr, host, groups, timeout, quic.Version1)
@@ -149,7 +149,7 @@ func classifyUDP(errText string) (state string, blocked bool) {
 
 // MeasureCost runs `sessions` sequential QUIC dials (GC between each),
 // reporting per-session timing and the process goroutine footprint — the
-// 10k in-flight budget inputs (spec §7.5).
+// 10k in-flight budget inputs (spec [§7.5](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#75-quic-engine-specifics)).
 func MeasureCost(addr, host string, sessions int, timeout time.Duration) (*CostStats, error) {
 	if sessions < 1 {
 		return nil, errNotImplementedShortRun

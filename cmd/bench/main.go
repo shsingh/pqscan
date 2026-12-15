@@ -1,6 +1,6 @@
 // Command bench — the PQ-07 measurement harness entry point (not a
 // release artifact): decomposed throughput and rate measurements for the
-// M0 SLO cells (spec §7.8).
+// M0 SLO cells (spec [§7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced)).
 package main
 
 import (

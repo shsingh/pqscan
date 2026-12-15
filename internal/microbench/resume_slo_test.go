@@ -1,4 +1,4 @@
-// Resume SLO (PQ-24, spec §7.8): a SIGKILL-resume cycle re-scans only the
+// Resume SLO (PQ-24, spec [§7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced)): a SIGKILL-resume cycle re-scans only the
 // pending targets and the wall time of the resumed pass stays inside the
 // recorded budget — 50 loopback targets, the standard W (the fast-path
 // pipeline's own in-order scan, no override), TCP plane only (-quic-off:
@@ -9,7 +9,7 @@
 // (.github/workflows/perf.yml) runs it under PQSCAN_PERF=1.
 //
 // The resumed pass is the real binary (./cmd/pqscan -l … -o … -resume):
-// phase 1 scans the list, the journal fills (spec §7.6: one JSON line per
+// phase 1 scans the list, the journal fills (spec [§7.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#76-no-head-of-line-anywhere-the-discipline-list): one JSON line per
 // scanned target), the process is SIGKILLed mid-run, phase 2 replays that
 // journal and scans only what is missing. The observation surface is the
 // journal's run_id partition: entries appended under the resumed run's id
@@ -76,7 +76,7 @@ const (
 const pessimalSeed = false
 
 // TestResumeSLO: the SIGKILL-resume cycle re-scans only the pending
-// targets and the resumed pass stays inside the wall budget (spec §7.8,
+// targets and the resumed pass stays inside the wall budget (spec [§7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced),
 // PQ-24).
 func TestResumeSLO(t *testing.T) {
 	if os.Getenv(perfSuiteEnv) == "" {

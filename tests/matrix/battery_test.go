@@ -16,8 +16,8 @@ package matrix
 //     formats — checked against the PUBLISHED schema contract
 //     (docs/schema-v1.json, loaded from disk, never a hand-copy) — and
 //     grammar-parsable on -text/-urls; STRICT: no line of stdout contains
-//     "pqscan:" (progress/notes are stderr-side, the §5.7 dialect rule);
-//  3. -explain renders iff text resolved (the §5.7 prereq; asserted in both
+//     "pqscan:" (progress/notes are stderr-side, the [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) dialect rule);
+//  3. -explain renders iff text resolved (the [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) prereq; asserted in both
 //     directions);
 //  4. -o is the single sink (stdout empty beside it), writes every record
 //     AND the WAL (<basename>.wal), and a `pqscan -resume` round-trip
@@ -481,7 +481,7 @@ func batterySpawn(t *testing.T, vec *bVector, argv []string) bRun {
 	return bRun{stdout: stdout.String(), stderr: stderr.String(), exit: 0, wall: wall}
 }
 
-// batteryNoStdoutNotes is the STRICT stdout dialect rule (§5.7): no line of
+// batteryNoStdoutNotes is the STRICT stdout dialect rule ([§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)): no line of
 // stdout may contain a "pqscan:" note — progress, shard notes and refusals
 // stream to stderr; stdout is results-only. Returns the offending lines.
 func batteryNoStdoutNotes(stdout string) []string {
@@ -567,7 +567,7 @@ func batteryAssertVector(t *testing.T, vec *bVector) {
 		note("exit %d, want 0 (the documented exit-0 class for a valid vector; anchor: USAGE.md#exit-status)",
 			run1.exit)
 	}
-	// invariant 2 (strict): no pqscan note on stdout — the §5.7 dialect rule
+	// invariant 2 (strict): no pqscan note on stdout — the [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) dialect rule
 	for _, bad := range batteryNoStdoutNotes(run1.stdout) {
 		note("stdout carries a pqscan note line: %q (anchor: docs/spec.md#57-output-and-chainability)", bad)
 	}

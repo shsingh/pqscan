@@ -8,7 +8,7 @@ import (
 	"unicode/utf8"
 )
 
-// Format selects the record encoder for a run (spec §5.7 dialect rules:
+// Format selects the record encoder for a run (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) dialect rules:
 // one JSON object per line in -jsonl, csv for spreadsheets, urls for the
 // chainable endpoint list, and single-line text as the default).
 type Format int
@@ -71,7 +71,7 @@ func NewEncoder(w io.Writer, f Format, opts ...EncoderOption) *Encoder {
 // Encode writes one record line to the stream (CSV: the header line goes
 // out ahead of the first row). One line per call; newline included.
 //
-// Hand-rolled end to end (spec §7.7): no reflection, no encoding/json on
+// Hand-rolled end to end (spec [§7.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#77-memory-allocation-gc-discipline)): no reflection, no encoding/json on
 // the encode path, no Sprintf — one reused buffer per encoder.
 func (e *Encoder) Encode(r *Record) error {
 	e.buf = e.buf[:0]
@@ -190,7 +190,7 @@ var jsonSafeByte = func() [utf8.RuneSelf]bool {
 // body (byte-pinned by the tests/goldens files — -json and -jsonl emit
 // these same bytes) and the exact field set the encode surface carries:
 // schema, mode, target, handshake (every omitempty corner), the quic
-// block, the cert (PQ-21) and pq (PQ-19) blocks — spec §5.7's block
+// block, the cert (PQ-21) and pq (PQ-19) blocks — spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)'s block
 // order, the required blocks present on every record the ENGINE builds
 // (PQ-60's uniform contract: the error paths populate the zero halves,
 // so every emitted line validates against docs/schema-v1.json as-is)
@@ -364,7 +364,7 @@ func appendTextLine(dst []byte, r *Record) []byte {
 	}
 	// PQ-46: the format-parity tails — the story the human line tells
 	// matches what the machine formats carry. Hand-appended (no
-	// Sprintf on the encode path, spec §7.7); every pre-existing field
+	// Sprintf on the encode path, spec [§7.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#77-memory-allocation-gc-discipline)); every pre-existing field
 	// stays byte-identical and an absent block renders nothing.
 	if d := r.Deep; d != nil {
 		dst = append(dst, " deep="...)
@@ -500,7 +500,7 @@ func appendCSVField(dst []byte, s string) []byte {
 	return append(dst, '"')
 }
 
-// appendURLLine is the chainable endpoint list (spec §5.7: scheme://
+// appendURLLine is the chainable endpoint list (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability): scheme://
 // host:port per target, one line each, IPv6 literals bracketed) — https,
 // the scanned plane's scheme; the host falls back to the raw spec when a
 // record carries none.

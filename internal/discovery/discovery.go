@@ -1,4 +1,4 @@
-// Package discovery hosts the h3-discovery plane (spec §5.1, §5.3, §9;
+// Package discovery hosts the h3-discovery plane (spec [§5.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery), [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix), [§9](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#9-milestones);
 // PQ-25): the Alt-Svc hint collected by an HTTP/1.1-over-TLS GET on the
 // target, and the direct QUIC v1 handshake that is the truth — "Alt-Svc
 // used as a hint only", and a hint-vs-direct mismatch is a finding, not
@@ -29,7 +29,7 @@ import (
 //
 // AltSvcH3 is the hint half: an alt-svc response header directive assigns
 // the h3 protocol (RFC 7838). H3Direct is the truth half: a successful
-// QUIC v1 handshake with h3 negotiated (spec §5.3 — direct probe is
+// QUIC v1 handshake with h3 negotiated (spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix) — direct probe is
 // truth, Alt-Svc used as a hint only). AltSvcValue keeps the raw alt-svc
 // value when the h3 token was found, for the classifier's mismatch
 // findings; it stays empty when no h3 token was seen.
@@ -59,13 +59,13 @@ const alpnHTTP11 = "http/1.1"
 const altSvcH3ID = "h3"
 
 // SkipStateNoHint is the QUIC lane's honest informational state (PQ-25,
-// spec §5.3): the alt-svc hint never asserted h3 and the direct probe did
+// spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)): the alt-svc hint never asserted h3 and the direct probe did
 // not run. Information, not an error — the record carries it so nothing
 // is silent, and the run's exit code never moves on it.
 const SkipStateNoHint = "skipped: no alt-svc h3 hint"
 
 // MismatchState classifies a PROBED lane's hint/truth pairing (PQ-25,
-// spec §5.3: "Alt-Svc used as a hint only — direct probe is truth", and a
+// spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix): "Alt-Svc used as a hint only — direct probe is truth", and a
 // hint-vs-direct mismatch is a finding, not an error). It returns the
 // record-state token and the mismatch flag; the empty token means the
 // halves agree and the probe's own state stands:
@@ -155,7 +155,7 @@ func Discover(ctx context.Context, host string, port uint16, opts Options) (*Hin
 
 	target := net.JoinHostPort(host, strconv.Itoa(int(port)))
 	if qr, qerr := quicx.ProbeQUIC(target, host, nil, opts.Timeout); qerr == nil {
-		// The QUIC v1 handshake is the truth (spec §5.3). A quicx probe
+		// The QUIC v1 handshake is the truth (spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)). A quicx probe
 		// error is only a transport-level defect — refusals and silence
 		// reach here as classified results, never errors — so the truth
 		// falls back to unknown (= false) and the defect is recorded.

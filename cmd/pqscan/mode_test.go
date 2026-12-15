@@ -3,7 +3,7 @@ package main
 // mode_test.go — PQ-20's deep-mode EXECUTOR wiring tests (issue #43;
 // watched RED: the dispatch stubs return the fast shape, so every
 // assertion below fails on the stub until the GREEN commit wires the
-// executor). The fixture servers are negotiation oracles (spec §10.1).
+// executor). The fixture servers are negotiation oracles (spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)).
 
 import (
 	"bytes"
@@ -161,7 +161,7 @@ func TestDeepModeStandardExecutesPlan(t *testing.T) {
 		t.Fatalf("deep.Mode = %q, want standard (the default plan)", rec.Deep.Mode)
 	}
 
-	// The facts prune (spec §7.4 phase 1): the deep plan built on the
+	// The facts prune (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag) phase 1): the deep plan built on the
 	// profile handshake's facts (4588 / the negotiated 1.3 suite / TLS
 	// 1.3 / the delivered chain) — every anchored probe is ABSENT.
 	if got := findingsBy(rec, "group/4588"); got != nil {
@@ -238,7 +238,7 @@ func TestDeepModeStandardExecutesPlan(t *testing.T) {
 }
 
 // TestDeepModeFullPlanExecution: -deep full runs the complete matrix —
-// no fact prune (spec §7.4: Observed never prunes full), so the profile
+// no fact prune (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag): Observed never prunes full), so the profile
 // handshake's own suite@1.3 pair re-runs (as the fixed-set caveat rows)
 // and the negotiated GROUP re-runs as an explicit offer-one probe.
 func TestDeepModeFullPlanExecution(t *testing.T) {
@@ -269,7 +269,7 @@ func TestDeepModeFullPlanExecution(t *testing.T) {
 		t.Fatalf("group/4588 in full: %+v, want accepted (full never fact-prunes)", got)
 	}
 	// The 1.3 suite rows: the fixed-set caveat (crypto/tls cannot
-	// restrict the 1.3 suite list — spec §7.4's matrix note) with the
+	// restrict the 1.3 suite list — spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)'s matrix note) with the
 	// profile handshake's negotiated suite in the detail.
 	got := findingsBy(rec, "suite/TLS_AES_128_GCM_SHA256@1.3")
 	if got == nil || got.Result != "refused" || !strings.Contains(got.Detail, "fixed 1.3 suite set") {

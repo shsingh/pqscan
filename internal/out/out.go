@@ -1,14 +1,14 @@
 // Package out hosts the encoders (jsonl/csv/text/urls) and the schema-1
-// record shape (spec §5.7): the writers are hand-rolled per format (no
+// record shape (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)): the writers are hand-rolled per format (no
 // reflection, no encoding/json on the encode hot path) and every encoder
 // takes the caller's stream — results never touch a hardwired stdout.
 package out
 
-// SchemaVersion is the JSONL schema generation (spec §5.7). Field semantics
+// SchemaVersion is the JSONL schema generation (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)). Field semantics
 // lock per generation; changes to existing fields are breaking and bump it.
 const SchemaVersion = 1
 
-// Record is the schema-1 record carried per target (spec §5.7): the
+// Record is the schema-1 record carried per target (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)): the
 // hand-rolled encoders write it without reflection. The JSONL line pins
 // the shipped field set byte-exact (the golden tests in tests/goldens):
 // schema, mode, target, handshake, quic, cert, pq, error — every record
@@ -27,7 +27,7 @@ type Record struct {
 	// block exists only in hand-built or legacy-journal records.
 	//
 	// Cert (PQ-21) and Pq (PQ-19) are the certificate-analytics and
-	// readiness-verdict blocks, spec §5.7's record layout: handshake,
+	// readiness-verdict blocks, spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)'s record layout: handshake,
 	// quic, cert, pq, error — cert leads pq (the analyzed facts, then
 	// the verdict computed on them). The engine likewise never leaves
 	// them nil: a probe that never reached their step rides the
@@ -115,7 +115,7 @@ type HandshakeRecord struct {
 	ALPNNeg    string `json:"alpn_neg"`
 }
 
-// H3Discovery is the h3-discovery block (PQ-25, spec §5.3): the QUIC
+// H3Discovery is the h3-discovery block (PQ-25, spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)): the QUIC
 // lane's two halves as observed — AltSvcH3 the hint (an alt-svc h3=
 // directive on the fast pass's HTTP probe), H3Direct the direct QUIC
 // truth. The block rides every quic block the engine builds, its zero
@@ -133,7 +133,7 @@ type H3Discovery struct {
 // -quic-off plane (PQ-60's uniform contract, issue #157); a nil block is
 // a hand-built or legacy-journal record only.
 //
-// PQ-25 (spec §5.3) lands the discovery facts ADDITIVELY: Discovered
+// PQ-25 (spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)) lands the discovery facts ADDITIVELY: Discovered
 // carries the hint/truth halves, Mismatch marks the hint-vs-truth
 // disagreement (its finding state token rides State:
 // "mismatch: hint=yes truth=no" / reverse — a finding, not an error:
@@ -161,9 +161,9 @@ type QuicRecord struct {
 	Mismatch bool `json:"mismatch,omitempty"`
 }
 
-// DeepFinding is one executed deep-mode probe's verdict (spec §7.4, PQ-20):
+// DeepFinding is one executed deep-mode probe's verdict (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag), PQ-20):
 // the plan's probe id, the observation's verdict class, and the observed
-// detail verbatim. Result vocabulary (the report contract, spec §8 --mode):
+// detail verbatim. Result vocabulary (the report contract, spec [§8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#8-cli-surface) --mode):
 // accepted | rejected | refused | error — a rejection is the SERVER's
 // decision on the offer (it saw a well-formed offer and refused, alert
 // class); refused covers both a dial-class refusal and a probe the
@@ -185,7 +185,7 @@ type DeepFinding struct {
 // count; OK the accepted; Rejected the server-rejected — refusals and
 // errors ride Findings only). Nil for every record that did not execute
 // a deep plan or the forced PQ ladder (-mode fast, and the deep runs
-// that short-circuited on a failed profile handshake — spec §7.4 phase 1
+// that short-circuited on a failed profile handshake — spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag) phase 1
 // gates phase 2).
 type DeepRecord struct {
 	Mode      string        `json:"mode"`

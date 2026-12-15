@@ -1,4 +1,4 @@
-# perf: the CI perf suite (PQ-24; spec §7.8 SLO cells, spec §10.3: offline —
+# perf: the CI perf suite (PQ-24; spec [§7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced) SLO cells, spec [§10.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#103-performance-and-resilience): offline —
 # loopback fixtures and local builds only, no external network dependence).
 # The SLO tests are env-gated behind PQSCAN_PERF=1 so the plain offline test
 # job (build.yml: go test ./...) stays loopback-free; this workflow runs the

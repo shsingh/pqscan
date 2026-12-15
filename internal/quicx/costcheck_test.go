@@ -6,7 +6,7 @@ import (
 )
 
 // TestCostMeasurement: per-session QUIC cost on the loopback fixture —
-// the 10k budget inputs (spec §7.5); run under integration flag for the
+// the 10k budget inputs (spec [§7.5](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#75-quic-engine-specifics)); run under integration flag for the
 // PR evidence.
 func TestCostMeasurement(t *testing.T) {
 	integrationOnly(t)

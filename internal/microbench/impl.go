@@ -8,7 +8,7 @@ import (
 
 // MeasureHost performs n fast-mode handshakes sequentially against addr
 // (forced hybrid-capable groups; SNI = host) with timed decomposition:
-// each attempt splits connect RTT from the TLS handshake (spec §7.1).
+// each attempt splits connect RTT from the TLS handshake (spec [§7.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#71-model-first-where-time-actually-goes)).
 func MeasureHost(addr, host string, n int, timeout time.Duration) (*Results, error) {
 	res := &Results{Targets: addr, Attempted: n}
 	start := time.Now()
@@ -51,7 +51,7 @@ func measureOnce(addr, host string, timeout time.Duration) *Decomposition {
 }
 
 // MeasureConcurrent runs workers × perWorker handshakes concurrently and
-// aggregates — the W in T ≈ W/L (spec §7.1): the per-core SLO evidence.
+// aggregates — the W in T ≈ W/L (spec [§7.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#71-model-first-where-time-actually-goes)): the per-core SLO evidence.
 func MeasureConcurrent(addr, host string, workers, perWorker int, timeout time.Duration) (*Results, error) {
 	res := &Results{Targets: addr, Attempted: workers * perWorker}
 	type agg struct {

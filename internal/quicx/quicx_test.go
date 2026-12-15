@@ -68,7 +68,7 @@ func integrationOnly(t *testing.T) {
 }
 
 // TestIntegrationQuicCloudflareHybrid: forced 4588 inside QUIC v1 against
-// a hybrid edge — the UDP-plane ground truth (spec §10.1).
+// a hybrid edge — the UDP-plane ground truth (spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)).
 func TestIntegrationQuicCloudflareHybrid(t *testing.T) {
 	integrationOnly(t)
 

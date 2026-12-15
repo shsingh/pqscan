@@ -1,7 +1,7 @@
 // Command pqscan — a small, fast, chainable TLS/QUIC cipher-configuration
 // and post-quantum readiness scanner.
 //
-// CLI surface is specified in docs/spec.md#8-cli-surface; -debug arms the
+// CLI surface is specified in [docs/spec.md#8-cli-surface](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#8-cli-surface); -debug arms the
 // diagnostics sink (USAGE.md DIAGNOSTICS): human stream to stderr, machine
 // Report to -debug-out. Stdout stays results-only for pipes.
 package main

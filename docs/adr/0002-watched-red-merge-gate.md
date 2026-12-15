@@ -17,7 +17,7 @@ defects were exactly detectable by the very first test run; earlier
 existence of the tests is what the standard should have delivered.
 
 Decision context also cites the specification's verification strategy
-([`docs/spec.md#10-test-and-verification-strategy`](../../blob/main/docs/spec.md#10-test-and-verification-strategy))
+([`docs/spec.md#10-test-and-verification-strategy`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#10-test-and-verification-strategy))
 and the coverage audit recorded in
 [PQ-10](https://github.com/shsingh/pqscan/issues/18) (gaps: the `cmd/pqscan`
 version/usage path and the ClientHello wire-format roundtrip were shipped or
