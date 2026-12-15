@@ -1,4 +1,4 @@
-// Package grammar parses pqscan target specs into Targets (spec §5.1): bare
+// Package grammar parses pqscan target specs into Targets (spec [§5.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)): bare
 // hosts (port 443 default), host:port, IPv4/IPv6 literals, bracketed IPv6
 // "[addr]:port", CIDR v4/v6 and the "--" stdin marker. Scheme-prefixed specs
 // are rejected: pqscan speaks host/port targets only.

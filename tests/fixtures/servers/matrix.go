@@ -1,5 +1,5 @@
 // Package fixtures hosts the locally served TLS configuration matrix — the
-// ground truth the probe engine is verified against offline (spec §10.1:
+// ground truth the probe engine is verified against offline (spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures):
 // fixture matrix; PQ-04 acceptance: a local fixture TLS server that runs
 // under go test and serves a known suite/group matrix).
 package fixtures
@@ -28,7 +28,7 @@ type ServerConfig struct {
 	ALPN             []string
 }
 
-// DefaultMatrix returns the initial fixture rows (spec §10.1). Extend with
+// DefaultMatrix returns the initial fixture rows (spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)). Extend with
 // a row + its expectation test, never by loosening an existing one.
 func DefaultMatrix() []ServerConfig {
 	return []ServerConfig{

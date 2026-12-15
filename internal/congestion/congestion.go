@@ -1,5 +1,5 @@
 // Package congestion provides the pure control surfaces the pqscan engine
-// consumes for its probe budgets (PQ-23, docs/spec.md §7.3): a token-bucket
+// consumes for its probe budgets (PQ-23, docs/spec.md [§7.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#73-budgets-and-fairness-the-numbers-that-make-it-fast-and-safe)): a token-bucket
 // rate limiter, an AIMD concurrency window, and a per-host circuit breaker.
 //
 // The package performs no I/O and never reads the wall clock directly — all

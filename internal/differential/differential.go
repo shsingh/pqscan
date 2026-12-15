@@ -1,6 +1,6 @@
 // Package differential is the PQ-22 parity engine: the gate that keeps
 // pqscan's answers honest against the reference tools gnutls-cli-debug and
-// sslyze (docs/spec.md#9-milestones, §10.1 Differential).
+// sslyze ([docs/spec.md#9-milestones](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#9-milestones), [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures) Differential).
 //
 // Reference-tool transcripts come in through pure parsers
 // (ParseGnutlsCLI, ParseSSLyze) fed by an INJECTED Runner seam — the

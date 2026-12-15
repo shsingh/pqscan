@@ -302,7 +302,7 @@ func integrationOnly(t *testing.T) {
 // TestIntegrationDiscoverCloudflare: the real-world proof — hint and
 // truth agree on a hybrid edge: cloudflare.com serves alt-svc h3 on the
 // HTTP/1.1 response and negotiates h3 over the direct QUIC handshake
-// (spec §5.1, §5.3). Env-gated per ADR-0002; no invented transcripts.
+// (spec [§5.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery), [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)). Env-gated per ADR-0002; no invented transcripts.
 func TestIntegrationDiscoverCloudflare(t *testing.T) {
 	integrationOnly(t)
 

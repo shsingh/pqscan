@@ -1,10 +1,10 @@
-// deep.go — PQ-20's deep-mode executor wiring (issue #43; spec §7.4): the
+// deep.go — PQ-20's deep-mode executor wiring (issue #43; spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)): the
 // -mode dispatch. FAST mode is the shipped single-handshake probe
 // (unchanged); PQ mode runs the forced PQ ladder (tlsx.GroupLadder over
 // the standards-track PQ hybrids 4585–4590 + the obsolete-Kyber drafts)
 // and lands the ladder's observations in the record's handshake + pq
 // blocks; DEEP mode consumes internal/deepplan's plan: the profile
-// handshake runs FIRST and feeds deepplan.Observed (spec §7.4 phase 1
+// handshake runs FIRST and feeds deepplan.Observed (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag) phase 1
 // gates phase 2), the executor then dispatches every probe offer-one and
 // lands the executed plan in the record's deep block.
 package main
@@ -37,8 +37,8 @@ const (
 	deepFull     = "full"
 )
 
-// pqLadderGroups is the forced PQ group ladder of -mode pq (spec §5.2's
-// PQ ladder, §7.4's executor wiring): the registry's standards-track PQ
+// pqLadderGroups is the forced PQ group ladder of -mode pq (spec [§5.2](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#52-modes)'s
+// PQ ladder, [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)'s executor wiring): the registry's standards-track PQ
 // hybrid block 4585–4590 (RFC 10024 + the SM2 hybrid) then the obsolete
 // Kyber drafts (25497/25498, the HNDL oracle) — every step a forced offer.
 var pqLadderGroups = []uint32{4585, 4586, 4587, 4588, 4589, 4590, 25497, 25498}
@@ -70,7 +70,7 @@ func validDeepPlan(d string) bool {
 
 // scanTargetDeep executes the target's deep plan (PQ-20): the mode's
 // FAST profile shape (handshake, cert, rubric, QUIC — identical to fast
-// mode) runs first and feeds the plan builder's Observed (spec §7.4:
+// mode) runs first and feeds the plan builder's Observed (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag):
 // phase 1 prunes phase 2 — the negotiated pair, group, version and the
 // cert probe the profile handshake already answered are never re-run),
 // then every planned probe dispatches offer-one by kind and the executed
@@ -79,7 +79,7 @@ func validDeepPlan(d string) bool {
 // every probe; the record's error is that verdict — no invented
 // refusals-only block).
 //
-// The per-target probes ride one per-probe budget (the §7.4 deadline
+// The per-target probes ride one per-probe budget (the [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag) deadline
 // ladder is a planned surface) and launch in plan order — one handshake
 // at a time; in-plan concurrency rides the congestion lane's per-target
 // scheduler, and the engine's rate/window surfaces govern the TARGET
@@ -88,7 +88,7 @@ func scanTargetDeep(t grammar.Target, opts Options) (*scanRecord, bool, bool) {
 	rec, res, failing, timedOut := scanTargetFast(t, opts)
 	rec.Mode = modeDeep
 	if failing || rec.Error != "" {
-		// The profile handshake gated phase 2 (spec §7.4): nothing is
+		// The profile handshake gated phase 2 (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)): nothing is
 		// planned past a failed profile dial — the record keeps the
 		// fast shape's error path, no deep block invented.
 		return rec, failing, timedOut
@@ -110,7 +110,7 @@ func scanTargetDeep(t grammar.Target, opts Options) (*scanRecord, bool, bool) {
 }
 
 // observedFromProfile maps the profile handshake's facts onto the plan
-// builder's Observed (spec §7.4 phase 1): the negotiated group/suite/
+// builder's Observed (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag) phase 1): the negotiated group/suite/
 // version and whether the same handshake delivered an analyzable chain.
 // PQ-25: the QUIC lane's own facts ride beside them — the lane's gate
 // (the hint-gated profile probe ran) plans the deep-QUIC rungs and the
@@ -144,7 +144,7 @@ func observedFromProfile(rec *scanRecord, res *tlsx.ProbeResult) *deepplan.Obser
 // A failed profile handshake does NOT skip the ladder: the ladder's raw
 // probes work where a modern share-match cannot (a draft-preference-only
 // endpoint never completes a modern negotiation — the HNDL fact is the
-// ladder's whole point; spec §5.6 hndl_risk). The ladder's per-probe
+// ladder's whole point; spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring) hndl_risk). The ladder's per-probe
 // observations land in the record's deep block (PQ-47) regardless —
 // that block records the lane's own work beside the error path.
 func scanTargetPQ(t grammar.Target, opts Options) (*scanRecord, bool, bool) {
@@ -203,7 +203,7 @@ func scanTargetPQ(t grammar.Target, opts Options) (*scanRecord, bool, bool) {
 		map[string]string{"attempted": strconv.Itoa(rec.Deep.Attempted),
 			"ok": strconv.Itoa(rec.Deep.OK), "rejected": strconv.Itoa(rec.Deep.Rejected)})
 
-	// The ladder-observation verdict (spec §5.6/PQ-19b): the negotiated
+	// The ladder-observation verdict (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring)/PQ-19b): the negotiated
 	// class is the handshake block's (the ladder-accepted hybrid, else
 	// the profile posture); PQ was offered either way (the ladder); the
 	// draft acceptance is HNDL; a classical profile posture (the
@@ -336,7 +336,7 @@ func deepFindingFor(p deepplan.Probe, t grammar.Target, opts Options) out.DeepFi
 	case deepplan.KindSuite:
 		so := p.Payload.(deepplan.SuiteOffer)
 		if so.Version == tls.VersionTLS13 {
-			// Offer-one is not client-restrictable at 1.3 (spec §7.4's
+			// Offer-one is not client-restrictable at 1.3 (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)'s
 			// matrix note): the honest refusal — the negotiated 1.3
 			// suite is already the profile handshake's recorded fact.
 			return out.DeepFinding{Probe: p.Name, Result: tlsx.SuiteRefused,
@@ -489,7 +489,7 @@ func deepHRRFinding(name, addr, host string, timeout time.Duration) out.DeepFind
 	}
 }
 
-// deepQuicFinding is the deep-QUIC dispatch (PQ-25, issue #48; spec §5.3
+// deepQuicFinding is the deep-QUIC dispatch (PQ-25, issue #48; spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)
 // "deep-quic group enumeration limited to stdlib-supported groups"): one
 // rung = one forced QUIC handshake through quicx (real TLS 1.3-inside-
 // QUIC shares from the same stdlib table the TCP lane routes on —

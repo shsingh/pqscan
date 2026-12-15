@@ -160,7 +160,7 @@ func TestVerdictTable(t *testing.T) {
 }
 
 // TestDefaultRubricShape pins the default rule table exactly: the spec
-// §5.6-ordered weights, and cert_pq_sig present in the slice even though
+// [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring)-ordered weights, and cert_pq_sig present in the slice even though
 // the certificate analysis it needs only arrives with PQ-21 (Score treats
 // its absence as zero points, never an error).
 func TestDefaultRubricShape(t *testing.T) {
@@ -185,7 +185,7 @@ func TestDefaultRubricShape(t *testing.T) {
 }
 
 // TestHNDLDraft25497 pins the grammar: draft group 25497 is
-// X25519Kyber768Draft00 — the obsolete-Kyber compatibility oracle (spec §5.6
+// X25519Kyber768Draft00 — the obsolete-Kyber compatibility oracle (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring)
 // hndl_risk; register PQ-19 "HNDL pin for 25497"). The taxonomy classifies
 // it as a pre-standards hybrid; a server that accepted it is HNDL-exposed
 // (harvest-now-decrypt-later), so the verdict must set HNDL true and land

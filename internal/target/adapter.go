@@ -1,4 +1,4 @@
-// Package target hosts the target input surface (spec §5.7's grammar-in
+// Package target hosts the target input surface (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)'s grammar-in
 // dialect parsers): the PD-dialect adapters FromHTTPX and FromNaabu and
 // the raw -l/-- wrapper FromLines. Grammar owns parsing
 // (internal/grammar): every adapter line is handed to grammar.Parse the
@@ -22,7 +22,7 @@ import (
 )
 
 // FromHTTPX parses httpx output lines into grammar targets (issue #80 /
-// PQ-35; spec §5.7). httpx text-mode lines are host-URI-ish —
+// PQ-35; spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)). httpx text-mode lines are host-URI-ish —
 // scheme://host:port with an optional URL path suffix — and its list
 // lines come as bare host:port or bare host (which keeps the grammar's
 // https default, port 443). The scheme and any path suffix are
@@ -49,7 +49,7 @@ func FromHTTPX(r io.Reader) ([]grammar.Target, error) {
 }
 
 // FromNaabu parses naabu output lines into grammar targets (issue #80 /
-// PQ-35; spec §5.7). The text dialect is host:port per line
+// PQ-35; spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)). The text dialect is host:port per line
 // (hackerone.com:443 — hostnames as naabu resolved them, bare IPs
 // as-is), or the bare-host block shape: a host line followed by a ports
 // list of bare decimal ports (indented or not):
@@ -256,7 +256,7 @@ func StripScheme(line string) (string, error) {
 }
 
 // FromNuclei parses nuclei -j findings JSONL into grammar targets (PQ-55,
-// issue #149; spec §6's import chain). The pinned capture
+// issue #149; spec [§6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#6-chaining-reference-implementations)'s import chain). The pinned capture
 // `nuclei -l hosts.txt -silent -j` (nuclei v3.11.1) emits ONE JSON finding
 // per line; every finding contributes the host:port of its matched-at (the
 // url field is the fallback where matched-at is empty), with the SAME

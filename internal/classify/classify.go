@@ -1,5 +1,5 @@
 // Package classify holds the IANA-derived taxonomy: supported groups,
-// signature schemes and certificate OID classes (spec §5.6, Appendix A).
+// signature schemes and certificate OID classes (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring), Appendix A).
 //
 // Substrate stub (PQ-04): the classification constants plus the initial
 // hand-maintained group table with snapshot provenance. The regeneration
@@ -8,7 +8,7 @@
 // hand-edits after that point (AGENTS.md, registry rule).
 package classify
 
-// Class is the per-observation PQC taxonomy (spec §5.6).
+// Class is the per-observation PQC taxonomy (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring)).
 type Class string
 
 const (

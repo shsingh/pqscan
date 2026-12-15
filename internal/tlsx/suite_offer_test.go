@@ -1,9 +1,9 @@
 package tlsx
 
-// suite_offer_test.go — PQ-20's offer-one test battery (spec §7.4): the
+// suite_offer_test.go — PQ-20's offer-one test battery (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)): the
 // fixture matrix drives the probe offline (accept, reject, refuse and
 // construction-refusal rows, plus the plain version probe via the same
-// call). Fixture servers are negotiation oracles (spec §10.1); a server
+// call). Fixture servers are negotiation oracles (spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)); a server
 // answer is a result, never a run failure.
 import (
 	"crypto/tls"

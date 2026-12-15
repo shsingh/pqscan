@@ -6,7 +6,7 @@ Status: accepted
 
 pqscan is a security tool whose whole distribution channel is a **binary**
 (the PD-ecosystem contract in
-[`docs/spec.md#5-feature-set`](../../blob/main/docs/spec.md#5-feature-set):
+[`docs/spec.md#5-feature-set`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#5-feature-set):
 single static binary). Every published artifact therefore needs verifiable
 build provenance: operators run it from CI logs and Homebrew taps, and
 post-quantum readiness verdicts from this tool are audit-grade — the

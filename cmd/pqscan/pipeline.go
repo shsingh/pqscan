@@ -58,7 +58,7 @@ func writeCertPEM(dir, host string, raw []byte) error {
 // breakerThreshold is the consecutive per-host probe failures that open a
 // host's breaker; breakerCooldown is how long an open host refuses dials
 // before its half-open probe. The state is in-memory and never outlives a
-// run (PQ-23); the §7.3 tuned budgets and per-/24 scoping ride the
+// run (PQ-23); the [§7.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#73-budgets-and-fairness-the-numbers-that-make-it-fast-and-safe) tuned budgets and per-/24 scoping ride the
 // shard/perf-suite lanes.
 const (
 	breakerThreshold = 3
@@ -120,7 +120,7 @@ type Options struct {
 	DeepPlan string
 
 	// QuicAlways forces the QUIC lane's direct probe regardless of the
-	// alt-svc hint (PQ-25's -quic-always; spec §5.3). QuicOff keeps the
+	// alt-svc hint (PQ-25's -quic-always; spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)). QuicOff keeps the
 	// highest precedence — a -quic-off run scans no QUIC plane at all.
 	QuicAlways bool
 
@@ -174,7 +174,7 @@ type Engine struct {
 }
 
 // Run scans the composed targets under the PQ-23 control surfaces
-// (docs/spec.md §7.3) and returns one record per target, in composed
+// (docs/spec.md [§7.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#73-budgets-and-fairness-the-numbers-that-make-it-fast-and-safe)) and returns one record per target, in composed
 // order: reachable targets carry their handshake, failed probes carry a
 // schema-1 record with a non-empty Error (rejections are results, not
 // run failures), and targets behind an open per-host breaker carry the
@@ -360,7 +360,7 @@ func scanTarget(t grammar.Target, opts Options) (rec *scanRecord, failing, timed
 // port and class, so no ad-hoc host:port splitting happens here). It
 // reports the TCP plane's probe outcome beside the record — failing = the
 // probe never reached a handshake (the breaker's failure signal);
-// timedOut = the failure is a deadline expiry (aimd.OnTimeout, the §7.3
+// timedOut = the failure is a deadline expiry (aimd.OnTimeout, the [§7.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#73-budgets-and-fairness-the-numbers-that-make-it-fast-and-safe)
 // throttle signal; plain refusals are rejections, not congestion). A
 // scan-error record from the rubric is NOT a probe failure: the handshake
 // itself succeeded. res is the raw profile handshake (PQ-20's deep/pq
@@ -484,7 +484,7 @@ func scanTargetFast(t grammar.Target, opts Options) (rec *scanRecord, res *tlsx.
 		// classifier's internal path (the diagnostics warning carries
 		// it) — a verdict-carrying record never feeds it into
 		// record.Error. The record's error field is the probe's failure
-		// reason (docs/spec.md §5.7); the scan-error state's only honest
+		// reason (docs/spec.md [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)); the scan-error state's only honest
 		// home is the pq block just landed (score 0 / label scan-error,
 		// rendered as pq=scan-error(0) on the text line and by -explain).
 		diag.Emit(diag.Warn, diag.DomEngine, "scan", t.Host, "readiness verdict is a scan-error", serr, fields)
@@ -509,7 +509,7 @@ func scanTargetFast(t grammar.Target, opts Options) (rec *scanRecord, res *tlsx.
 		}
 	}
 
-	// PQ-25 QUIC lane (spec §5.3/§5.7; issue #48): hint-gated — the
+	// PQ-25 QUIC lane (spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)/[§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability); issue #48): hint-gated — the
 	// alt-svc h3 hint the fast pass's discovery probe collected DECIDES
 	// the direct QUIC probe (hint present → attempt); an unhinted target
 	// records the honest informational skip (a state token, not an error
@@ -606,7 +606,7 @@ func breakerOpenRecord(t grammar.Target, mode string) *scanRecord {
 // the probe's error STRING only: the transport package
 // (internal/tlsx.ProbeNegotiated) packs every dial/handshake failure into
 // ProbeResult.Error with no timeout flag of its own, so the wiring
-// classifies the §7.3 throttle signal by the text the stack emits. The
+// classifies the [§7.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#73-budgets-and-fairness-the-numbers-that-make-it-fast-and-safe) throttle signal by the text the stack emits. The
 // two classes observed on the real path: a net dialer budget reads
 // "…: i/o timeout", and the TLS-with-dialer handshake deadline reads
 // "context deadline exceeded". Resolver failures, "connection refused"

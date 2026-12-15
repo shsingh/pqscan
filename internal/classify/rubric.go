@@ -1,7 +1,7 @@
 // Package classify holds the IANA-derived taxonomy: supported groups,
-// signature schemes and certificate OID classes (spec §5.6, Appendix A).
+// signature schemes and certificate OID classes (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring), Appendix A).
 //
-// rubric.go is the readiness rubric and verdict calculator (spec §5.6,
+// rubric.go is the readiness rubric and verdict calculator (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring),
 // PQ-19): weights are fixed in code and printable — DefaultRubric is the
 // rule table. cert_pq_sig and dual_cert ride in the table ahead of PQ-21;
 // Score treats an absent certificate analysis as zero points, never an
@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-// Rubric class tokens (spec §5.6 taxonomy, rubric-side compact form).
+// Rubric class tokens (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring) taxonomy, rubric-side compact form).
 const (
 	rubricClassPQ       = "pq"
 	rubricClassPQHybrid = "pq_hybrid"
@@ -23,7 +23,7 @@ const (
 	rubricClassUnknown  = "unknown"
 )
 
-// Verdict label bands (0-100 clamped, spec §5.6 readiness verdicts).
+// Verdict label bands (0-100 clamped, spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring) readiness verdicts).
 const (
 	labelPQReady       = "pq-ready"
 	labelPQReadyHybrid = "pq-ready-hybrid"
@@ -98,7 +98,7 @@ type Verdict struct {
 // HNDL is true iff AcceptsDraft -- a server accepting an obsolete-draft PQ
 // group (draft 25497 X25519Kyber768Draft00, the obsolete-Kyber compat
 // oracle) is HNDL-exposed, because the classical half of the handshake
-// remains decryptable to a future CRQC (spec §5.6 hndl_risk).
+// remains decryptable to a future CRQC (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring) hndl_risk).
 func (r *Rubric) Score(in ScoreInput) (Verdict, error) {
 	if !validRubricClass(in.NegotiatedClass) {
 		v := Verdict{Score: 0, Label: labelScanError, Summary: labelScanError}

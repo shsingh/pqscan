@@ -18,8 +18,8 @@ var defaultProtos = []string{"h2", "http/1.1"}
 func strconvUint(u uint32) string { return strconv.FormatUint(uint64(u), 10) }
 
 // ProbeResult is one row of the capability matrix: what was offered, what
-// the server answered, and the observed negotiation (spec §5.4; JSONL
-// mapping mirrors the schema in spec §5.7).
+// the server answered, and the observed negotiation (spec [§5.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#54-handshake-engine-capability-checklist-client-plane); JSONL
+// mapping mirrors the schema in spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)).
 type ProbeResult struct {
 	Offered        uint32 `json:"offered_group"`
 	Shared         bool   `json:"shared"`
@@ -144,8 +144,8 @@ func ProbeNegotiated(addr, host string, groups []uint32, timeout time.Duration) 
 	return res, nil
 }
 
-// GroupLadder runs the forced-group ladder against one host (spec §5.2 `pq`
-// mode core, §7.4): standards-track groups through the stdlib path (real
+// GroupLadder runs the forced-group ladder against one host (spec [§5.2](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#52-modes) `pq`
+// mode core, [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)): standards-track groups through the stdlib path (real
 // shares), everything else — the obsolete-Kyber oracle and exotic hybrids —
 // share-less through the raw first-flight path, observing HRR/alerts and
 // recording the server's demanded group where it asks for one.

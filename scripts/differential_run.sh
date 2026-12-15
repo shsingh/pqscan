@@ -8,7 +8,7 @@
 # script's exit code is the bridge's: non-zero = a PQ-relevant
 # disagreement between pqscan and the references (a concrete Diff row).
 #
-# Acceptance semantics (ADR-0002; spec docs/spec.md#10.1-differential):
+# Acceptance semantics (ADR-0002; spec [docs/spec.md §10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)):
 #   - the CI gate (.github/workflows/differential.yml) is OFFLINE: it runs
 #     the bridge against the canned fixtures under
 #     tests/fixtures/differential/ only — CI never touches the network;

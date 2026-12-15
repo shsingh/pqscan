@@ -8,7 +8,7 @@ import (
 )
 
 // PQ-32: the shipped binary is an SLO surface, not a side effect (docs/spec.md
-// §6 performance contract). TestSizeSLO builds ./cmd/pqscan with the exact
+// [§2](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#2-goals-and-non-goals) goal G6; the SLO cells [§7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced)). TestSizeSLO builds ./cmd/pqscan with the exact
 // release flags (-trimpath -ldflags "-s -w", CGO_ENABLED=0) cross-compiled to
 // the SLO reference target (linux/amd64) and asserts the measured byte size
 // against the gate. Build output goes to $TMPDIR only — never the repo tree.

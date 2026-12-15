@@ -16,7 +16,7 @@ type parseCase struct {
 	wantErr string
 }
 
-// TestParse pins the target grammar (issue #38 / PQ-15, spec §5.1): bare
+// TestParse pins the target grammar (issue #38 / PQ-15, spec [§5.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#51-targeting-and-discovery)): bare
 // hosts and IP literals default to port 443, host:port, bracketed IPv6
 // "[addr]:port" (the only form that attaches a port to IPv6), CIDR v4/v6
 // (one Target per network with its prefix length) and the "--" stdin marker.

@@ -1,11 +1,11 @@
-// Package probe builds and executes per-target probe plans (spec §7.4).
+// Package probe builds and executes per-target probe plans (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)).
 //
 // Substrate stub (PQ-04): the plan/type vocabulary only. The plan builder
 // (profile handshake -> pruned phase-2 DAG) and the deadline ladder land
 // in M1/M2 slices.
 package probe
 
-// Mode selects the probe family (spec §5.2).
+// Mode selects the probe family (spec [§5.2](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#52-modes)).
 type Mode string
 
 const (

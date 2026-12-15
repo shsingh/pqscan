@@ -71,7 +71,7 @@ func describeTargets(ts []grammar.Target) string {
 }
 
 // TestFromHTTPX pins the -from-httpx adapter (issue #80 / PQ-35, spec
-// §5.7 grammar-in dialect parsers): httpx text-mode lines are
+// [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) grammar-in dialect parsers): httpx text-mode lines are
 // host-URI-ish — scheme://host:port with an optional URL path suffix —
 // plus the plain host:port and bare-host list lines (an httpx list file
 // carries hosts, which keep the grammar's https default). The scheme and
@@ -147,7 +147,7 @@ func TestFromHTTPX(t *testing.T) {
 }
 
 // TestFromNaabu pins the -from-naabu adapter (issue #80 / PQ-35, spec
-// §5.7 grammar-in dialect parsers): naabu text lines are host:port per
+// [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability) grammar-in dialect parsers): naabu text lines are host:port per
 // line (hackerone.com:443; bare IPs as-is), or the bare-host block shape —
 // a host line followed by a ports list (bare decimal ports, indented or
 // not). A bare host with no ports block following (naabu's host-discovery

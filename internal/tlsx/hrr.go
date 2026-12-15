@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// Observation states for the raw first-flight probe (spec §5.4: HRR is an
+// Observation states for the raw first-flight probe (spec [§5.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#54-handshake-engine-capability-checklist-client-plane): HRR is an
 // observable, not an error).
 const (
 	StateHRR   = "hrr"
@@ -64,7 +64,7 @@ func SendHelloProbe(addr, host string, groups []uint32, shareGroup uint32) (*Hel
 }
 
 // SendHelloProbeRaw is the test seam: drives an existing connection so the
-// fixture matrix can exercise the probe offline (spec §10.1).
+// fixture matrix can exercise the probe offline (spec [§10.1](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#101-correctness-fixtures)).
 func SendHelloProbeRaw(conn net.Conn, host string, groups []uint32, shareGroup uint32) (*HelloObservation, error) {
 	ch := buildClientHello(host, groups, shareGroup)
 	if _, err := conn.Write(wrapRecord(0x16, 0x0301, ch)); err != nil {

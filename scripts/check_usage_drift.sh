@@ -2,7 +2,7 @@
 # PQ-17 usage-drift gate: the CLI surface documented in USAGE.md and the
 # flags defined in cmd/pqscan/*.go must stay reconciled.
 #
-# Semantics (spec docs/spec.md#8-cli-surface; USAGE.md is authored ahead of
+# Semantics (spec [docs/spec.md#8-cli-surface](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#8-cli-surface); USAGE.md is authored ahead of
 # the engine, so the planned surface lives on an allowlist):
 #   1. every flag DEFINED in source must have a row in USAGE.md OPTIONS;
 #   2. every row in USAGE.md OPTIONS must be either an implemented flag or

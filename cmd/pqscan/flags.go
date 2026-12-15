@@ -73,7 +73,7 @@ func newFlagSet() (*flag.FlagSet, flagVals) {
 		// slice of the composed list — the deterministic fnv1a64(host:port)
 		// % n == i-1 rule, so the n boxes' shards are disjoint and complete.
 		ShardSpec: fs.String("shard", "", `scan only shard i of n (spec "i/n"; the composed targets filter to the shard's membership: a multi-box pass = disjoint, complete)`),
-		// Output format selectors (spec §5.7): the LAST selector on the
+		// Output format selectors (spec [§5.7](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#57-output-and-chainability)): the LAST selector on the
 		// command line wins and text is the absent-flag default —
 		// chooseFormat resolves it. The five spellings register as real flags
 		// (the USAGE <-> source drift gate reads them back from the flag set).
@@ -85,12 +85,12 @@ func newFlagSet() (*flag.FlagSet, flagVals) {
 		Explain: fs.Bool("explain", false, "under each -text line, a plain-language reading of the record: the rating in words, the negotiated group and its class, the certificate and QUIC planes, an error-class hint when nothing negotiated (-text output only)"),
 		OutFile: fs.String("o", "", "write results to file (default stdout)"),
 		QuicOff: fs.Bool("quic-off", false, "skip the QUIC plane probe"),
-		// PQ-25/-quic-always (issue #48, spec §5.3): the additive hint-gate
+		// PQ-25/-quic-always (issue #48, spec [§5.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#53-protocol-coverage-matrix)): the additive hint-gate
 		// override — force the direct QUIC probe regardless of the alt-svc
 		// hint; -quic-off keeps the highest precedence.
 		QuicAlways: fs.Bool("quic-always", false, "run the direct QUIC probe regardless of Alt-Svc h3 hints (the hint gate's override)"),
 		Resume:     fs.Bool("resume", false, "resume an interrupted run from the WAL (<output basename>.wal next to -o)"),
-		// Congestion wiring (PQ-23): the §7.3 control surfaces reach the
+		// Congestion wiring (PQ-23): the [§7.3](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#73-budgets-and-fairness-the-numbers-that-make-it-fast-and-safe) control surfaces reach the
 		// pipeline through two flags — the token-bucket launch pace and the
 		// AIMD window ceiling. Both defaults stay the pre-PQ-23 engine: rate
 		// 0 = uncapped, window 1 = the sequential dispatch.

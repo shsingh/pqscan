@@ -92,7 +92,7 @@ arrived first).
 - The maintainer reviews and merges every PR; do not enable auto-merge on
   the maintainer's behalf.
 - Releases are signed tags; the release sequence is defined in
-  [`docs/spec.md`](docs/spec.md).
+  [`docs/spec.md`](https://github.com/shsingh/pqscan/blob/main/docs/spec.md).
 
 ## Reporting bugs
 

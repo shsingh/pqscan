@@ -1,5 +1,5 @@
 // Package wal implements the append-only run journal (<output>.wal, spec
-// §7.6): one JSON line per scanned target, a monotone per-run seq, and a
+// [§7.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#76-no-head-of-line-anywhere-the-discipline-list)): one JSON line per scanned target, a monotone per-run seq, and a
 // run id — enough to replay an interrupted run without re-scanning the
 // completed targets ("<output>.wal" rides beside the -o file; -resume
 // reads it back into the run pipeline).
@@ -26,7 +26,7 @@ import (
 	"github.com/shsingh/pqscan/internal/out"
 )
 
-// fsyncBatch batches the journal's fsyncs (spec §7.6: write-batched every
+// fsyncBatch batches the journal's fsyncs (spec [§7.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#76-no-head-of-line-anywhere-the-discipline-list): write-batched every
 // 1,000 records; encoders never wait on disk). Close always syncs.
 const fsyncBatch = 1000
 
@@ -113,7 +113,7 @@ func (w *Writer) Append(r *out.Record) error {
 	return nil
 }
 
-// Sync flushes the batch to disk (the batched fsync of spec §7.6).
+// Sync flushes the batch to disk (the batched fsync of spec [§7.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#76-no-head-of-line-anywhere-the-discipline-list)).
 func (w *Writer) Sync() error {
 	w.sinceSync = 0
 	return w.f.Sync()

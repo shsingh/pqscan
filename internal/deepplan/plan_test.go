@@ -147,7 +147,7 @@ func TestBuildFullMatrixComposition(t *testing.T) {
 	}
 
 	// Sigalg probes: the four classic schemes the handshake plane owns
-	// plus the three ML-DSA schemes (spec §5.6: mldsa44/65/87 = 0x0904-0x0906).
+	// plus the three ML-DSA schemes (spec [§5.6](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#56-pqc-classification-and-scoring): mldsa44/65/87 = 0x0904-0x0906).
 	wantSigs := map[uint16]bool{0x0403: true, 0x0804: true, 0x0805: true, 0x0806: true,
 		0x0904: true, 0x0905: true, 0x0906: true}
 	gotSigs := map[uint16]bool{}
@@ -382,7 +382,7 @@ func TestBuildStandardPruneTable(t *testing.T) {
 					}
 				}
 			}
-			// The PQ ladder runs even on classic servers (spec §7.4): the
+			// The PQ ladder runs even on classic servers (spec [§7.4](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#74-deep-mode-scheduling-the-probe-plan-dag)): the
 			// ML-DSA sigalgs and the hrr/cert-class probes are never pruned.
 			if !probeWithPayload(plan.Probes, KindSigalg, uint16(0x0904)) {
 				t.Fatalf("mldsa44 probe pruned from the standard plan")
