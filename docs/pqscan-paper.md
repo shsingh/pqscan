@@ -465,7 +465,7 @@ The work ahead is the same work the tool was designed to make cheap: watching a 
 
 [5] RFC 10024. "Registries for the ECDHE-MLKEM hybrid key-exchange groups." rfc-editor.org. (Groups 4587, 4588 — Recommended — and 4589.)
 
-[6] Singh, S. "pqscan — Product Requirements Document" (v0.3, 2026-10-15). docs/spec.md, shsingh/pqscan. (The companion specification; this paper's single source. Captured-record example, published schema docs/schema-v1.json, and the parity census docs/surface-census.md.)
+[6] Singh, S. "pqscan — Product Requirements Document" (v0.3, 2026-10-15). [docs/spec.md, shsingh/pqscan](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#pqscan--product-requirements-document). (The companion specification; this paper's single source. Captured-record example, published schema docs/schema-v1.json, and the parity census docs/surface-census.md.)
 
 [7] GNU TLS. "gnutls-cli-debug: the GnuTLS debug client." gnutls.org. (The reference-standard exhaustive single-server probe set.)
 

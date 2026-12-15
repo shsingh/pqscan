@@ -190,7 +190,7 @@ Both are viable for a scanner of this shape. The decision matrix below is writte
   `probe/result/detail`); `-mode pq -jsonl` carries the offer set
   exactly as `-mode deep` carries the deep matrix, and the `-text`
   line carries the same counts tail as `deep=pq:<N>p/<N>ok/<N>rej`
-  (§5.7). The mode runs across the whole target set on a schedule.
+  ([§5.7 — Output and chainability](#57-output-and-chainability)). The mode runs across the whole target set on a schedule.
 - **`selftest` (planned):** runs the tool's own handshake engines against an
   embedded instrumented endpoint. The read: the local machine's
   TLS-stack capability matrix (what a fleet *can* reach, not only what
@@ -395,7 +395,7 @@ pqscan -l assets.txt -mode fast -urls \
 nuclei -l hosts.txt -silent -j > findings.jsonl
 ```
 
-  pqscan's import side is the implemented `-from-nuclei` adapter (§8's
+  pqscan's import side is the implemented `-from-nuclei` adapter ([§8 — CLI surface](#8-cli-surface)'s
   Targeting row; the pinned capture `nuclei -l hosts.txt -silent -j`): the
   findings JSONL reads as target lines — each finding's `matched-at` (the
   `url` field as the fallback) contributes its host:port under the one
@@ -554,7 +554,7 @@ Comparative baselines, recorded: zgrab2, sslyze, cryptonice, gnutls-cli-debug (p
 ## 8. CLI surface
 
 The standing parity census lives in
-`docs/surface-census.md`: every §8 flag ↔ its USAGE
+`docs/surface-census.md`: every [§8 — CLI surface](#8-cli-surface) flag ↔ its USAGE
 row ↔ its implemented state, with the pinned reference-tool captures.
 `scripts/check_spec_usage_parity.sh` guards it.
 

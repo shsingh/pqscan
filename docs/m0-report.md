@@ -24,7 +24,7 @@ linked issues (run output verbatim per ADR-0002 — no invented transcripts).
 | UDP failures classified as results | `refused` / `blocked` (+`udp_blocked`) recorded, never crashes | #9 |
 | Per-connection cost (n=15, live) | avg handshake 22.5 ms; goroutine delta 3; heap snapshot 665 KB | #9 |
 
-## 2. SLO cells (spec §7.8) — measured at M0
+## 2. SLO cells (spec [§7.8](https://github.com/shsingh/pqscan/blob/main/docs/spec.md#78-benchmarks-and-slos-ci-enforced)) — measured at M0
 
 | Cell | Target | Measured | Run |
 |---|---|---|---|
